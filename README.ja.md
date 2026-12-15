@@ -2,9 +2,15 @@
 
 [简体中文](README.md) | [English](README.en.md) | [繁體中文](README.zh-TW.md) | **日本語**
 
-> **Windows 10/11 標準コンテキストメニュー管理 ＋ Nilesoft Shell 統合ビジュアル設定ツール**
+[![Release](https://img.shields.io/github/v/release/FF926/RightClickStudio?label=Release&color=2D6CDF)](https://github.com/FF926/RightClickStudio/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6.svg)](https://github.com/FF926/RightClickStudio)
+[![Stack](https://img.shields.io/badge/C%23-.NET%20Framework%204.8%20WPF-68217A.svg)](build.bat)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20%2F%20Portable-2F6B4E.svg)](https://github.com/FF926/RightClickStudio/releases/latest)
 
-純粋なネイティブ **C# (.NET Framework 4.8 WPF)** で作られた軽量単一ファイルツール（約 `190 KB`）：
+> **Windows 10/11 右クリックメニュー管理・整理ツール · Nilesoft Shell GUI 設定エディタ · アクリル / マイカテーマ編集**
+
+純粋なネイティブ **C# (.NET Framework 4.8 WPF)** で作られた軽量単一ファイルツール（約 `224 KB`）：
 - **4 言語に対応**：**日本語 / 简体中文 / 繁體中文 / English** を内蔵。初回起動時に OS の表示言語を自動検出し、画面右上の言語メニューからいつでも即座に切り替え可能；
 - **追加ランタイム不要**：.NET SDK / Python / WebView2 不要で Windows 10/11 上でそのまま動作；
 - **バックグラウンド常駐ゼロ**：設定時だけ起動し、閉じれば常駐プロセスやトレイプロセスは一切残りません；
@@ -14,13 +20,25 @@
 
 ## スクリーンショット
 
-| メニュー整理＆システム項目 | クイックツール＆「移動」メニュー |
-| :---: | :---: |
-| ![メニュー整理](assets/01-cleaner.png) | ![クイックツール](assets/02-toolbox.png) |
+### 1. メニュー整理（18 カテゴリ ＋ 非破壊トグルスイッチ）
+ファイル、フォルダー、デスクトップ、新規作成、送る、プログラムから開く、Win+X など 14 種類の標準レジストリ項目と 4 種類の Nilesoft ルールを一覧・整理できます。
 
-| 条件付き動的メニュー | 外観テーマ＆リアルタイムプレビュー |
-| :---: | :---: |
-| ![動的メニュー](assets/03-dynamic.png) | ![外観プレビュー](assets/04-theme-preview.png) |
+![RightClick Studio メニュー整理および Windows 右クリック拡張管理画面](assets/01-cleaner.png)
+
+### 2. クイックツール（開発 / ファイル操作 / システム / 「移動」フォルダー）
+PowerShell 7（管理者起動対応）、Git Bash、VS Code、フルパスコピー、SHA256/MD5 ハッシュ計算、エクスプローラー再起動、ディスプレイ電源オフ、カスタム「移動」フォルダーをチェックボックスで追加できます。
+
+![RightClick Studio クイックツールおよび移動メニュー設定画面](assets/02-toolbox.png)
+
+### 3. 条件付き動的メニュー（拡張子 / 対象 / 修飾キーウィザード）
+クリック位置、拡張子（アーカイブ/画像/スクリプト/文書）、修飾キー（Shift/Ctrl/Alt）、管理者権限を組み合わせて動的な右クリック項目を作成できます。
+
+![RightClick Studio 条件付き動的メニューウィザード画面](assets/03-dynamic.png)
+
+### 4. 外観テーマ＆リアルタイムプレビュー（プリセット / カラーピッカー）
+Win11 アクリル、ダーク角丸、高透過アクリル、ライトマイカの 4 種のプリセットと、不透明度・角丸・パディング・フォント・6 色のカラーピッカーをリアルタイムプレビュー付きで調整できます。
+
+![RightClick Studio 外観テーマおよびリアルタイムプレビュー画面](assets/04-theme-preview.png)
 
 ---
 
@@ -75,6 +93,21 @@ build.bat
 ```
 
 出力先：`dist\RightClickStudio.exe`
+
+---
+
+## よくある質問 (FAQ)
+
+### Nilesoft Shell をインストールせずに単体で使えますか？
+**はい。**「ファイル / フォルダー / デスクトップ / 新規作成 / 送る / プログラムから開く / Win+X」など 14 種類の Windows 標準カテゴリは、Nilesoft Shell なしでもレジストリ経由でそのまま整理できます。
+
+### ContextMenuManager や ShellExView との違いは何ですか？
+**ContextMenuManager / ShellExView** がレジストリ拡張の有効・無効に特化しているのに対し、**RightClick Studio** は非破壊の標準レジストリ整理に加えて **Nilesoft Shell の統合 GUI**（アクリル/マイカのリアルタイムプレビュー、文字指定での非表示、条件付き動的メニューウィザード）を約 `224 KB` の単一 EXE に統合しています。
+
+### 安全性・元に戻す方法・アンインストール方法は？
+- **非破壊設計**：既存のレジストリキーを削除せず `Shell Extensions\Blocked` や `LegacyDisable` を使用します；
+- **自動バックアップ**：保存前に `theme.nss`、`shell.nss`、`custom.nss` を `backup\` に自動退避し、「前回のバックアップを復元」でいつでも戻せます；
+- **クリーン削除**：常駐サービスやインストーラーはなく、フォルダーを削除するだけでアンインストール完了です。
 
 ---
 

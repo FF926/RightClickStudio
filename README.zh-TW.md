@@ -2,25 +2,43 @@
 
 [简体中文](README.md) | [English](README.en.md) | **繁體中文** | [日本語](README.ja.md)
 
-> **Windows 10/11 右鍵選單原生管理 + Nilesoft Shell 全功能視覺化設定中心**
+[![Release](https://img.shields.io/github/v/release/FF926/RightClickStudio?label=Release&color=2D6CDF)](https://github.com/FF926/RightClickStudio/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6.svg)](https://github.com/FF926/RightClickStudio)
+[![Stack](https://img.shields.io/badge/C%23-.NET%20Framework%204.8%20WPF-68217A.svg)](build.bat)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20%2F%20Portable-2F6B4E.svg)](https://github.com/FF926/RightClickStudio/releases/latest)
 
-一個純原生 **C# (.NET Framework 4.8 WPF)** 編寫的輕量級單檔工具（約 `190 KB`）：
+> **Windows 10/11 右鍵選單管理工具 · 右鍵選單清理 · Nilesoft Shell 圖形介面 (GUI) · 亞克力 / 雲母主題美化**
+
+一個純原生 **C# (.NET Framework 4.8 WPF)** 編寫的輕量級單檔綠色工具（約 `224 KB`）：
 - **支援四種介面語言**：內建 **简体中文 / English / 繁體中文 / 日本語**，首次啟動自動依 Windows 系統語系切換，亦可於頂欄即時切換；
 - **零執行期依賴**：無需安裝 .NET SDK / Python / WebView2，Windows 10/11 開箱即用；
 - **零背景常駐**：按需開啟、設定完成即可關閉，無任何背景常駐程序；
-- **完美配合 Nilesoft Shell**：既可獨立執行 Windows 原生右鍵瘦身，也能將視覺化參數直接編譯寫入 Nilesoft Shell 設定檔並即時套用。
+- **雙引擎協同**：將 **Windows 登錄檔無損停用管理** 與 **Nilesoft Shell 視覺化主題與規則編輯器** 合而為一。
 
 ---
 
 ## 介面預覽
 
-| 右鍵瘦身與系統項整理 | 快捷工具箱與常用目錄「前往」 |
-| :---: | :---: |
-| ![右鍵瘦身](assets/01-cleaner.png) | ![快捷工具箱](assets/02-toolbox.png) |
+### 1. 右鍵瘦身（18 個分類 + 底層無損開關）
+掃描並無損開關檔案、資料夾、桌面、新增選單、傳送到、開啟方式、Win+X 等 14 個原生登錄檔分類與 4 項 Nilesoft 規則，支援一鍵定位程式與依關鍵字隱藏。
 
-| 條件動態選單精靈 | 外觀設定與即時右鍵選單預覽 |
-| :---: | :---: |
-| ![條件動態選單](assets/03-dynamic.png) | ![外觀與預覽](assets/04-theme-preview.png) |
+![RightClick Studio 右鍵瘦身與 Windows 右鍵選單清理介面](assets/01-cleaner.png)
+
+### 2. 快捷工具箱（開發 / 檔案 / 系統 / 前往目錄）
+視覺化勾選開啟 PowerShell 7（可選系統管理員）、Git Bash、VS Code、複製完整路徑、計算 SHA256/MD5 雜湊、重啟檔案總管、一鍵熄屏與自訂常用目錄「前往」選單。
+
+![RightClick Studio 快捷工具箱與常用目錄前往設定介面](assets/02-toolbox.png)
+
+### 3. 條件動態選單（副檔名 / 位置 / 按鍵精靈）
+透過精靈直覺設定 Nilesoft Shell 動態規則，支援依點擊位置、副檔名（壓縮檔/圖片/腳本/文件）與修飾鍵（Shift/Ctrl/Alt）及系統管理員權限按需顯示。
+
+![RightClick Studio 條件動態選單規則精靈介面](assets/03-dynamic.png)
+
+### 4. 外觀與即時右鍵選單預覽（預設皮膚 / 取色器）
+內建 Win11 原生毛玻璃、極簡暗黑圓角、高透亞克力、柔和淺色雲母 4 套預設皮膚，支援透明度、圓角、邊距、行距與 6 組取色器，右側即時模擬右鍵選單效果。
+
+![RightClick Studio 外觀主題與即時右鍵選單效果預覽介面](assets/04-theme-preview.png)
 
 ---
 
@@ -75,6 +93,21 @@ build.bat
 ```
 
 編譯產物位於 `dist\RightClickStudio.exe`。
+
+---
+
+## 常見問題 (FAQ)
+
+### 不安裝 Nilesoft Shell 可以單獨使用嗎？
+**可以。** 左側「檔案 / 資料夾 / 目錄 / 桌面 / 新增選單 / 傳送到 / 開啟方式 / Win+X」等 14 個 Windows 原生分類皆直接基於 Windows 登錄檔與系統目錄運作，未安裝 Nilesoft Shell 也能完整管理右鍵擴充。
+
+### 與 ContextMenuManager / ShellExView 有何不同？
+**ContextMenuManager / ShellExView** 專注於系統底層登錄檔開關；**RightClick Studio** 在保留底層無損管理的同時，進一步提供 **Nilesoft Shell 全功能視覺化介面**（即時主題預覽、依文字隱藏選單、條件動態規則精靈），且僅需一個約 `224 KB` 的單檔執行檔。
+
+### 修改安全嗎？如何還原或移除？
+- **無損開關**：停用擴充僅寫入 `Shell Extensions\Blocked` 或 `LegacyDisable`，不刪除軟體原有登錄檔機碼；
+- **自動備份**：每次「儲存並套用」前皆自動備份 `.nss` 設定至 `backup\`，可一鍵「還原上次備份」；
+- **綠色移除**：無安裝程式、無背景服務，直接刪除資料夾即可徹底移除。
 
 ---
 

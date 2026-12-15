@@ -2,25 +2,43 @@
 
 [简体中文](README.md) | **English** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
-> **Native Windows 10/11 Context Menu Manager + Full-Featured Visual GUI for Nilesoft Shell**
+[![Release](https://img.shields.io/github/v/release/FF926/RightClickStudio?label=Release&color=2D6CDF)](https://github.com/FF926/RightClickStudio/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6.svg)](https://github.com/FF926/RightClickStudio)
+[![Stack](https://img.shields.io/badge/C%23-.NET%20Framework%204.8%20WPF-68217A.svg)](build.bat)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20%2F%20Portable-2F6B4E.svg)](https://github.com/FF926/RightClickStudio/releases/latest)
 
-A lightweight, single-file native **C# (.NET Framework 4.8 WPF)** utility (~`190 KB`):
+> **Windows 10/11 Context Menu Manager · Right-Click Menu Cleaner & Editor · Nilesoft Shell GUI Configurator · Acrylic / Mica Theme Studio**
+
+A portable, single-file native **C# (.NET Framework 4.8 WPF)** utility (~`224 KB`) that cleans Windows right-click bloatware, manages Shell extensions losslessly, and acts as a full-featured visual GUI for Nilesoft Shell:
 - **Multi-language UI**: Supports **English, Simplified Chinese, Traditional Chinese, and Japanese**, automatically matching your Windows UI language on first launch with an instant top-bar switcher.
 - **Zero runtime / SDK prerequisites**: Runs directly on Windows 10/11; compiles from source using the built-in `csc.exe` without installing Visual Studio or .NET SDK.
 - **Zero background footprint**: Opens on demand and exits cleanly with zero resident background services or tray processes.
-- **Seamless Nilesoft Shell integration**: Manages low-level Windows Registry shell extensions independently while compiling visual themes, system cleanup rules, and conditional dynamic menus for Nilesoft Shell.
+- **Dual-engine workflow**: Combines standalone native Windows Registry Shell Extension Management with a visual Nilesoft Shell Theme Studio & Dynamic Rule builder.
 
 ---
 
 ## Screenshots
 
-| Context Cleaner & SysOrganize | Quick Toolbox & "Go to" Menu |
-| :---: | :---: |
-| ![Cleaner](assets/01-cleaner.png) | ![Toolbox](assets/02-toolbox.png) |
+### 1. Context Cleaner (18 Categories + Lossless Toggles)
+Scan and cleanly toggle 14 native Windows Registry scopes (Files, Folders, Directory, Desktop, ShellNew, SendTo, OpenWith, Win+X) alongside Nilesoft cleanup rules, binary locators, and keyword hiding.
 
-| Conditional Dynamic Rules | Theme Studio & Live Preview |
-| :---: | :---: |
-| ![Dynamic Rules](assets/03-dynamic.png) | ![Theme Preview](assets/04-theme-preview.png) |
+![RightClick Studio Context Cleaner and Windows Right-Click Shell Extension Manager](assets/01-cleaner.png)
+
+### 2. Quick Toolbox (Dev / File / System / "Go to" Folders)
+Enable PowerShell 7 (optional Admin), Git Bash, VS Code, Copy Full Path, SHA256/MD5 hashing, Restart Explorer, Display Sleep, Dark/Light mode toggle, and custom "Go to" folder shortcuts with checkboxes.
+
+![RightClick Studio Quick Toolbox and Go To Folder Shortcuts](assets/02-toolbox.png)
+
+### 3. Conditional Dynamic Rules Wizard (Target / Extension / Key Modifier)
+Visually build Nilesoft Shell rules triggered by click target (File, Folder, Background, Desktop, Taskbar), file extensions (Archives, Images, Scripts, Docs), modifier keys (`Shift`, `Ctrl`, `Alt`), and elevation (`admin=true`).
+
+![RightClick Studio Conditional Dynamic Context Menu Rules Wizard](assets/03-dynamic.png)
+
+### 4. Theme Studio & Live Context Menu Preview (Presets / Color Pickers)
+Switch between 4 built-in presets (`Win11 Acrylic`, `Dark Rounded`, `Crystal Acrylic`, `Soft Light Mica`) or fine-tune backdrop effect, opacity, radius, padding, typography, and 6 color pickers with a real-time preview card.
+
+![RightClick Studio Theme Studio and Live Context Menu Preview](assets/04-theme-preview.png)
 
 ---
 
@@ -122,6 +140,21 @@ RightClickStudio/
     ├── MainWindow.cs         # WPF UI, live theme preview & event wiring
     └── Program.cs            # Entry point & --apply / --restore / --self-test CLI
 ```
+
+---
+
+## FAQ
+
+### Can I use RightClick Studio without installing Nilesoft Shell?
+**Yes.** All 14 native Windows Registry categories (`Files`, `Folders`, `Directory`, `Desktop`, `ShellNew`, `SendTo`, `OpenWith`, `Win+X`, etc.) work completely standalone without Nilesoft Shell.
+
+### How is this different from ContextMenuManager or ShellExView?
+Tools like **ContextMenuManager** and **ShellExView** focus strictly on registry extension toggling. **RightClick Studio** provides lossless Windows Registry cleanup **plus** a full visual GUI for **Nilesoft Shell**—covering Win11 Acrylic/Mica theme editing with live preview, label-based item hiding, and conditional dynamic rules—in one ~`224 KB` single-file executable.
+
+### Is it safe, reversible, and easy to uninstall?
+- **Lossless registry toggles**: Disabled items use standard Windows `Shell Extensions\Blocked` and `LegacyDisable` flags instead of deleting third-party registry keys.
+- **Automatic `.nss` backups**: Before every save, `theme.nss`, `shell.nss`, and `custom.nss` are backed up to `backup\`, and **Restore Last Backup** reverts changes in one click.
+- **Portable removal**: Zero installer, zero services—simply delete the folder to remove the app completely.
 
 ---
 
