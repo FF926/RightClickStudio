@@ -1,0 +1,6 @@
+dist/
+*.user
+*.suo
+*.bak
+nilesoft_rules.json
+backup/
