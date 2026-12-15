@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -96,6 +98,7 @@ namespace RightClickStudio
             _categories = RegistryScanner.GetCategories();
 
             _window = LoadMainXaml();
+            ApplyWindowChrome(_window);
 
             _btnNavContext = (Button)_window.FindName("BtnNavContext");
             _btnNavToolbox = (Button)_window.FindName("BtnNavToolbox");
@@ -232,6 +235,63 @@ namespace RightClickStudio
             }
             ApplyLanguage();
             _lstCategories.SelectedIndex = 0;
+        }
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+        private static ImageSource _cachedAppIcon;
+
+        public static ImageSource GetAppIcon()
+        {
+            if (_cachedAppIcon != null) return _cachedAppIcon;
+            try
+            {
+                DrawingVisual dv = new DrawingVisual();
+                using (DrawingContext dc = dv.RenderOpen())
+                {
+                    Brush bg = new SolidColorBrush(Color.FromRgb(79, 125, 243));
+                    Brush fg = Brushes.White;
+                    Brush sub = new SolidColorBrush(Color.FromRgb(203, 219, 255));
+                    dc.DrawRoundedRectangle(bg, null, new Rect(2, 2, 28, 28), 7, 7);
+                    dc.DrawRoundedRectangle(fg, null, new Rect(8, 9, 16, 2.8), 1.4, 1.4);
+                    dc.DrawRoundedRectangle(sub, null, new Rect(8, 14.6, 16, 2.8), 1.4, 1.4);
+                    dc.DrawRoundedRectangle(fg, null, new Rect(8, 20.2, 11, 2.8), 1.4, 1.4);
+                }
+                RenderTargetBitmap rtb = new RenderTargetBitmap(32, 32, 96, 96, PixelFormats.Pbgra32);
+                rtb.Render(dv);
+                rtb.Freeze();
+                _cachedAppIcon = rtb;
+            }
+            catch { }
+            return _cachedAppIcon;
+        }
+
+        public static void ApplyWindowChrome(Window w)
+        {
+            if (w == null) return;
+            try
+            {
+                ImageSource icon = GetAppIcon();
+                if (icon != null) w.Icon = icon;
+            }
+            catch { }
+            w.SourceInitialized += (s, e) =>
+            {
+                try
+                {
+                    IntPtr hwnd = new WindowInteropHelper(w).Handle;
+                    if (hwnd == IntPtr.Zero) return;
+                    int dark = 1;
+                    DwmSetWindowAttribute(hwnd, 20, ref dark, 4);
+                    DwmSetWindowAttribute(hwnd, 19, ref dark, 4);
+                    int captionColor = 0x00261D1B; // #1B1D26 (COLORREF 0x00BBGGRR)
+                    DwmSetWindowAttribute(hwnd, 35, ref captionColor, 4);
+                    int textColor = 0x00F0E8E6;    // #E6E8F0
+                    DwmSetWindowAttribute(hwnd, 36, ref textColor, 4);
+                }
+                catch { }
+            };
         }
 
         public void Show()
@@ -1670,6 +1730,148 @@ namespace RightClickStudio
             <Setter Property='Margin' Value='0,6'/>
             <Setter Property='FontSize' Value='13'/>
         </Style>
+        <Style TargetType='ScrollBar'>
+            <Setter Property='Stylus.IsFlicksEnabled' Value='False'/>
+            <Setter Property='Background' Value='Transparent'/>
+            <Setter Property='Width' Value='7'/>
+            <Setter Property='MinWidth' Value='7'/>
+            <Setter Property='Template'>
+                <Setter.Value>
+                    <ControlTemplate TargetType='ScrollBar'>
+                        <Grid Background='Transparent'>
+                            <Track x:Name='PART_Track' IsDirectionReversed='True'>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType='Thumb'>
+                                                <Border x:Name='SbThumb' CornerRadius='3.5' Background='#383E52' Margin='1,2'/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property='IsMouseOver' Value='True'>
+                                                        <Setter TargetName='SbThumb' Property='Background' Value='#56607E'/>
+                                                    </Trigger>
+                                                    <Trigger Property='IsDragging' Value='True'>
+                                                        <Setter TargetName='SbThumb' Property='Background' Value='#7482A8'/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property='Orientation' Value='Horizontal'>
+                    <Setter Property='Width' Value='Auto'/>
+                    <Setter Property='MinWidth' Value='0'/>
+                    <Setter Property='Height' Value='7'/>
+                    <Setter Property='MinHeight' Value='7'/>
+                    <Setter Property='Template'>
+                        <Setter.Value>
+                            <ControlTemplate TargetType='ScrollBar'>
+                                <Grid Background='Transparent'>
+                                    <Track x:Name='PART_Track' IsDirectionReversed='False'>
+                                        <Track.Thumb>
+                                            <Thumb>
+                                                <Thumb.Template>
+                                                    <ControlTemplate TargetType='Thumb'>
+                                                        <Border x:Name='SbHThumb' CornerRadius='3.5' Background='#383E52' Margin='2,1'/>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property='IsMouseOver' Value='True'>
+                                                                <Setter TargetName='SbHThumb' Property='Background' Value='#56607E'/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Thumb.Template>
+                                            </Thumb>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType='ComboBoxItem'>
+            <Setter Property='Foreground' Value='#E6E8F0'/>
+            <Setter Property='Background' Value='Transparent'/>
+            <Setter Property='Padding' Value='10,6'/>
+            <Setter Property='Cursor' Value='Hand'/>
+            <Setter Property='Template'>
+                <Setter.Value>
+                    <ControlTemplate TargetType='ComboBoxItem'>
+                        <Border x:Name='CbiBd' Background='{TemplateBinding Background}' CornerRadius='5' Margin='3,1' Padding='{TemplateBinding Padding}'>
+                            <ContentPresenter VerticalAlignment='Center'/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property='IsHighlighted' Value='True'>
+                                <Setter TargetName='CbiBd' Property='Background' Value='#2B3247'/>
+                            </Trigger>
+                            <Trigger Property='IsSelected' Value='True'>
+                                <Setter TargetName='CbiBd' Property='Background' Value='#344770'/>
+                                <Setter Property='Foreground' Value='#FFFFFF'/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType='ComboBox'>
+            <Setter Property='Foreground' Value='#E6E8F0'/>
+            <Setter Property='Background' Value='#222532'/>
+            <Setter Property='BorderBrush' Value='#32374A'/>
+            <Setter Property='BorderThickness' Value='1'/>
+            <Setter Property='Padding' Value='10,5'/>
+            <Setter Property='Cursor' Value='Hand'/>
+            <Setter Property='SnapsToDevicePixels' Value='True'/>
+            <Setter Property='Template'>
+                <Setter.Value>
+                    <ControlTemplate TargetType='ComboBox'>
+                        <Grid>
+                            <ToggleButton x:Name='ToggleButton' Focusable='False'
+                                          IsChecked='{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}'
+                                          ClickMode='Press'>
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType='ToggleButton'>
+                                        <Border x:Name='CbBd' Background='#222532' BorderBrush='#32374A' BorderThickness='1' CornerRadius='6'>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width='*'/>
+                                                    <ColumnDefinition Width='24'/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column='1' Text='▾' Foreground='#8B91A6' FontSize='11' HorizontalAlignment='Center' VerticalAlignment='Center'/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property='IsMouseOver' Value='True'>
+                                                <Setter TargetName='CbBd' Property='BorderBrush' Value='#4F7DF3'/>
+                                                <Setter TargetName='CbBd' Property='Background' Value='#282C3C'/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter x:Name='ContentSite' IsHitTestVisible='False'
+                                              Content='{TemplateBinding SelectionBoxItem}'
+                                              ContentTemplate='{TemplateBinding SelectionBoxItemTemplate}'
+                                              ContentTemplateSelector='{TemplateBinding ItemTemplateSelector}'
+                                              Margin='10,5,26,5' VerticalAlignment='Center' HorizontalAlignment='Left'/>
+                            <Popup x:Name='Popup' Placement='Bottom' IsOpen='{TemplateBinding IsDropDownOpen}' AllowsTransparency='True' Focusable='False' PopupAnimation='Fade'>
+                                <Border x:Name='DropDownBorder' MinWidth='{TemplateBinding ActualWidth}' MaxHeight='{TemplateBinding MaxDropDownHeight}'
+                                        Background='#1C1F2B' BorderBrush='#353B4E' BorderThickness='1' CornerRadius='7' Margin='0,3,0,0' Padding='0,3'>
+                                    <ScrollViewer VerticalScrollBarVisibility='Auto'>
+                                        <StackPanel IsItemsHost='True' KeyboardNavigation.DirectionalNavigation='Contained'/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid Background='#14151B'>
@@ -1709,7 +1911,7 @@ namespace RightClickStudio
                 <ColumnDefinition Width='*'/>
             </Grid.ColumnDefinitions>
             <Border Grid.Column='0' Background='#181A22' BorderBrush='#2A2E3D' BorderThickness='0,0,1,0'>
-                <ListBox x:Name='LstCategories' Background='Transparent' BorderThickness='0' Foreground='#E6E8F0' FontSize='13' Padding='4,6'/>
+                <ListBox x:Name='LstCategories' Background='Transparent' BorderThickness='0' Foreground='#E6E8F0' FontSize='13' Padding='4,6' ScrollViewer.HorizontalScrollBarVisibility='Disabled'/>
             </Border>
             <Grid Grid.Column='1' Margin='14'>
                 <Grid.RowDefinitions>

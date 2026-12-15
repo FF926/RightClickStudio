@@ -21,6 +21,7 @@ namespace RightClickStudio
             {
                 Window w = (Window)XamlReader.Load(xr);
                 if (owner != null) w.Owner = owner;
+                MainWindow.ApplyWindowChrome(w);
                 return w;
             }
         }
