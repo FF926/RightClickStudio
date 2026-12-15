@@ -1,8 +1,11 @@
 # RightClick Studio
 
+**简体中文** | [English](README.en.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
+
 > **Windows 10/11 右键菜单原生管理 + Nilesoft Shell 全功能可视化配置中心**
 
-一个纯原生 **C# (.NET Framework 4.8 WPF)** 编写的轻量级单文件工具（约 `170 KB`）：
+一个纯原生 **C# (.NET Framework 4.8 WPF)** 编写的轻量级单文件工具（约 `190 KB`）：
+- 支持 **简体中文 / English / 繁體中文 / 日本語** 4 种界面语言，首次启动自动匹配系统语言并在顶部可随时一键切换；
 - **零运行环境依赖**：Win10 / Win11 开箱即用，不需要安装 Python、Node.js 或 .NET SDK。
 - **零后台常驻进程**：按需打开修改，点击「关闭」即彻底退出，不占任何后台内存。
 - **双引擎协同**：把 **系统底层注册表无损管理** 与 **Nilesoft Shell 可视化主题/规则编辑** 合二为一。
@@ -109,6 +112,7 @@ RightClickStudio/
 ├── README.md
 └── src/
     ├── Models.cs             # 配置与数据结构定义
+    ├── Localization.cs       # 多语言本地化字典 (zh-CN / en / zh-TW / ja)
     ├── RegistryScanner.cs    # Windows 注册表与资源字符串扫描器
     ├── NilesoftEngine.cs     # JSON 持久化、.nss 编译器与提权执行引擎
     ├── Dialogs.cs            # 新建菜单、关键词与动态规则向导弹窗

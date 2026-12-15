@@ -26,6 +26,7 @@ namespace RightClickStudio
 
         private readonly Window _window;
         private readonly Button _btnNavContext, _btnNavToolbox, _btnNavDynamic, _btnNavTheme, _btnRefresh;
+        private readonly ComboBox _cmbLang;
         private readonly Grid _viewContext, _viewDynamic, _viewTheme;
         private readonly ScrollViewer _viewToolbox;
 
@@ -95,6 +96,7 @@ namespace RightClickStudio
             _btnNavDynamic = (Button)_window.FindName("BtnNavDynamic");
             _btnNavTheme = (Button)_window.FindName("BtnNavTheme");
             _btnRefresh = (Button)_window.FindName("BtnRefresh");
+            _cmbLang = (ComboBox)_window.FindName("CmbLang");
 
             _viewContext = (Grid)_window.FindName("ViewContext");
             _viewToolbox = (ScrollViewer)_window.FindName("ViewToolbox");
@@ -196,11 +198,12 @@ namespace RightClickStudio
             foreach (CategoryDef cat in _categories)
             {
                 ListBoxItem lbi = new ListBoxItem();
-                lbi.Content = cat.Label;
+                lbi.Content = I18n.T("cat." + cat.Key, cat.Label);
                 lbi.Tag = cat;
                 lbi.Padding = new Thickness(12, 6, 12, 6);
                 _lstCategories.Items.Add(lbi);
             }
+            ApplyLanguage();
             _lstCategories.SelectedIndex = 0;
         }
 
@@ -230,6 +233,22 @@ namespace RightClickStudio
             string tText, sText, cText;
             NilesoftEngine.BuildFiles(st, out tText, out sText, out cText);
             sb.AppendLine("Generated theme len: " + tText.Length + ", shell len: " + sText.Length + ", custom len: " + cText.Length);
+            string origLang = I18n.CurrentLang;
+            string[] testLangs = new string[] { I18n.LangZhCN, I18n.LangEn, I18n.LangZhTW, I18n.LangJa };
+            foreach (string lg in testLangs)
+            {
+                _isLoading = true;
+                I18n.SetLang(lg);
+                SelectComboByTag(_cmbLang, lg);
+                _isLoading = false;
+                ApplyLanguage();
+                sb.AppendLine(string.Format("Lang [{0}] => NavContext={1}, ThemeTitle={2}", lg, _btnNavContext.Content, _window.Title));
+            }
+            _isLoading = true;
+            I18n.SetLang(origLang);
+            SelectComboByTag(_cmbLang, origLang);
+            _isLoading = false;
+            ApplyLanguage();
             _window.Close();
             return sb.ToString();
         }
@@ -298,6 +317,17 @@ namespace RightClickStudio
             _btnNavDynamic.Click += (s, e) => { SwitchMainView("dynamic"); };
             _btnNavTheme.Click += (s, e) => { SwitchMainView("theme"); };
 
+            _cmbLang.SelectionChanged += (s, e) =>
+            {
+                if (_isLoading) return;
+                ComboBoxItem sel = _cmbLang.SelectedItem as ComboBoxItem;
+                if (sel == null) return;
+                string lang = sel.Tag.ToString();
+                I18n.SetLang(lang);
+                NilesoftEngine.UpdateLanguageOnly(_nilesoftDir, _rulesJsonPath, lang);
+                ApplyLanguage();
+            };
+
             _btnRefresh.Click += (s, e) =>
             {
                 if (_viewContext.Visibility == Visibility.Visible && _currentCategory != null)
@@ -322,7 +352,7 @@ namespace RightClickStudio
             {
                 using (System.Windows.Forms.FolderBrowserDialog fbd = new System.Windows.Forms.FolderBrowserDialog())
                 {
-                    fbd.Description = "选择要加入右键「常用目录」菜单的文件夹";
+                    fbd.Description = I18n.T("dlg.goto_pick_desc");
                     if (fbd.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                     {
                         string path = fbd.SelectedPath;
@@ -401,7 +431,150 @@ namespace RightClickStudio
         private void UpdateSaveBadge()
         {
             int count = _pendingChanges.Count + _pendingNewItems.Count + (_nilesoftDirty ? 1 : 0);
-            _btnSave.Content = (count > 0) ? ("保存并应用 (" + count + ")") : "保存并应用";
+            _btnSave.Content = (count > 0) ? I18n.F("btn.save_apply_count", count) : I18n.T("btn.save_apply");
+        }
+
+        private void SetTb(string name, string key)
+        {
+            TextBlock tb = _window.FindName(name) as TextBlock;
+            if (tb != null) tb.Text = I18n.T(key);
+        }
+
+        private void SetBtn(string name, string key)
+        {
+            Button b = _window.FindName(name) as Button;
+            if (b != null) b.Content = I18n.T(key);
+        }
+
+        private void SetComboItems(ComboBox cmb, string[] keys)
+        {
+            if (cmb == null) return;
+            for (int i = 0; i < cmb.Items.Count && i < keys.Length; i++)
+            {
+                ComboBoxItem item = cmb.Items[i] as ComboBoxItem;
+                if (item != null) item.Content = I18n.T(keys[i]);
+            }
+        }
+
+        private static string TranslateTypeTag(string rawTag)
+        {
+            if (rawTag == "[静态菜单]") return I18n.T("tag.static");
+            if (rawTag == "[DLL扩展]") return I18n.T("tag.dll");
+            if (rawTag == "[新建]") return I18n.T("tag.shellnew");
+            if (rawTag == "[发送到]") return I18n.T("tag.sendto");
+            if (rawTag == "[打开方式]") return I18n.T("tag.openwith");
+            return rawTag;
+        }
+
+        private void ApplyLanguage()
+        {
+            _window.Title = I18n.T("app.title");
+            _btnNavContext.Content = I18n.T("nav.context");
+            _btnNavToolbox.Content = I18n.T("nav.toolbox");
+            _btnNavDynamic.Content = I18n.T("nav.dynamic");
+            _btnNavTheme.Content = I18n.T("nav.theme");
+            _btnRefresh.Content = I18n.T("nav.refresh");
+            SetTb("TxtSubtitle", "nav.subtitle");
+
+            _txtSearch.ToolTip = I18n.T("search.tooltip");
+
+            foreach (object obj in _lstCategories.Items)
+            {
+                ListBoxItem lbi = obj as ListBoxItem;
+                if (lbi != null && lbi.Tag is CategoryDef)
+                {
+                    CategoryDef cat = (CategoryDef)lbi.Tag;
+                    lbi.Content = I18n.T("cat." + cat.Key, cat.Label);
+                }
+            }
+
+            SetTb("TxtTbDevTitle", "tb.dev.title");
+            SetTb("TxtTbFileTitle", "tb.file.title");
+            SetTb("TxtTbSysTitle", "tb.sys.title");
+            SetTb("TxtTbGotoTitle", "tb.goto.title");
+            _chkQaPwsh.Content = I18n.T("qa.pwsh");
+            _chkQaPwshAdmin.Content = I18n.T("qa.pwsh_admin");
+            _chkQaGitBash.Content = I18n.T("qa.git_bash");
+            _chkQaVsCode.Content = I18n.T("qa.vscode");
+            _chkQaNotepad.Content = I18n.T("qa.notepad");
+            _chkQaCopyPath.Content = I18n.T("qa.copy_path");
+            _chkQaCopyName.Content = I18n.T("qa.copy_name");
+            _chkQaSha256.Content = I18n.T("qa.sha256");
+            _chkQaMd5.Content = I18n.T("qa.md5");
+            _chkQaRestart.Content = I18n.T("qa.restart");
+            _chkQaRefreshIcon.Content = I18n.T("qa.refresh_icon");
+            _chkQaSleepMonitor.Content = I18n.T("qa.sleep_monitor");
+            _chkQaTheme.Content = I18n.T("qa.theme");
+            _btnAddGoto.Content = I18n.T("btn.add_goto");
+            _chkGotoAppData.Content = I18n.T("goto.appdata");
+            _chkGotoHosts.Content = I18n.T("goto.hosts");
+            _chkGotoStartup.Content = I18n.T("goto.startup");
+            _chkGotoTemp.Content = I18n.T("goto.temp");
+            _chkGotoDownloads.Content = I18n.T("goto.downloads");
+
+            SetTb("TxtDynDesc", "dyn.desc");
+            _btnAddDyn.Content = I18n.T("dyn.btn_add");
+
+            SetTb("TxtPresetsLabel", "theme.presets");
+            SetBtn("BtnPresetWin11", "preset.win11");
+            SetBtn("BtnPresetDarkRound", "preset.darkround");
+            SetBtn("BtnPresetAcrylic", "preset.acrylic");
+            SetBtn("BtnPresetLightMica", "preset.lightmica");
+
+            SetTb("TxtThemeMatTitle", "theme.mat_title");
+            SetTb("TxtDarkModeLabel", "theme.dark_mode");
+            SetComboItems(_cmbDark, new string[] { "theme.dark_auto", "theme.dark_dark", "theme.dark_light" });
+            SetTb("TxtEffectLabel", "theme.effect");
+            SetComboItems(_cmbEffect, new string[] { "theme.eff_2", "theme.eff_3", "theme.eff_1", "theme.eff_0" });
+            SetTb("TxtOpacityLabel", "theme.opacity");
+            SetTb("TxtBorderRadiusLabel", "theme.frame_radius");
+            SetTb("TxtItemRadiusLabel", "theme.item_radius");
+            SetTb("TxtBorderPadLabel", "theme.frame_pad");
+            SetTb("TxtItemPadLabel", "theme.item_pad");
+            SetTb("TxtShowDelayLabel", "theme.popup_delay");
+            SetTb("TxtShowDelayHint", "theme.popup_delay_hint");
+            _chkShadow.Content = I18n.T("theme.shadow");
+            _chkImageEnabled.Content = I18n.T("theme.show_icon");
+
+            SetTb("TxtThemeColorTitle", "theme.color_title");
+            SetTb("TxtFontNameLabel", "theme.font_name");
+            SetTb("TxtFontSizeLabel", "theme.font_size");
+            SetTb("TxtBgColorLabel", "theme.bg_color");
+            SetTb("TxtBorderColorLabel", "theme.border_color");
+            SetTb("TxtTextNormalLabel", "theme.text_normal");
+            SetTb("TxtTextSelectLabel", "theme.text_select");
+            SetTb("TxtBackSelectLabel", "theme.bg_select");
+            SetTb("TxtSepColorLabel", "theme.sep_color");
+            _btnResetBgColor.Content = I18n.T("btn.auto_default");
+            _btnResetBorderColor.Content = I18n.T("btn.auto_default");
+            _btnResetTextNormal.Content = I18n.T("btn.auto_default");
+            _btnResetTextSelect.Content = I18n.T("btn.auto_default");
+            _btnResetBackSelect.Content = I18n.T("btn.auto_default");
+            _btnResetSepColor.Content = I18n.T("btn.auto_default");
+
+            SetTb("TxtPreviewTitle", "theme.preview_title");
+            _previewTxt1.Text = I18n.T("prev.open");
+            _previewTxt2.Text = I18n.T("prev.copy");
+            _previewTxt3.Text = I18n.T("prev.pwsh");
+            _previewTxt4.Text = I18n.T("prev.props");
+            SetTb("TxtPreviewNote", "theme.preview_note");
+
+            _btnOpenDir.Content = I18n.T("btn.open_dir");
+            _btnRestoreBackup.Content = I18n.T("btn.restore");
+            _chkRestartExplorer.Content = I18n.T("chk.restart_explorer");
+            _btnClose.Content = I18n.T("btn.close");
+            UpdateSaveBadge();
+
+            RenderDynAndGotoLists();
+            if (_currentCategory != null)
+            {
+                UpdateCategoryActionAndStatus();
+                RenderItemList();
+            }
+            else
+            {
+                _txtStatusPath.Text = I18n.T("status.default_hint");
+            }
         }
 
         private void SwitchMainView(string viewName)
@@ -577,6 +750,8 @@ namespace RightClickStudio
         {
             _isLoading = true;
             NilesoftFullState cfg = NilesoftEngine.LoadConfig(_nilesoftDir, _rulesJsonPath);
+            I18n.SetLang(cfg.Language);
+            SelectComboByTag(_cmbLang, I18n.CurrentLang);
 
             SelectComboByTag(_cmbDark, cfg.Dark);
             SelectComboByTag(_cmbEffect, cfg.Effect.ToString());
@@ -659,7 +834,7 @@ namespace RightClickStudio
 
             Button btn = new Button
             {
-                Content = "删除",
+                Content = I18n.T("btn.delete"),
                 Padding = new Thickness(10, 3, 10, 3),
                 FontSize = 12,
                 Background = (Brush)bc.ConvertFromString("#7A3434"),
@@ -679,21 +854,21 @@ namespace RightClickStudio
             for (int i = 0; i < _dynamicItemsList.Count; i++)
             {
                 DynamicItemRule d = _dynamicItemsList[i];
-                string whereDesc = "所有位置";
-                if (d.Type == "file") whereDesc = "右键文件";
-                else if (d.Type == "dir") whereDesc = "右键文件夹";
-                else if (d.Type == "back") whereDesc = "右键空白处";
-                else if (d.Type == "dir|back") whereDesc = "右键文件夹/空白处";
-                else if (d.Type == "desktop") whereDesc = "右键桌面";
-                else if (d.Type == "taskbar") whereDesc = "右键任务栏";
+                string whereDesc = I18n.T("dyn.where.all");
+                if (d.Type == "file") whereDesc = I18n.T("dyn.where.file");
+                else if (d.Type == "dir") whereDesc = I18n.T("dyn.where.dir");
+                else if (d.Type == "back") whereDesc = I18n.T("dyn.where.back");
+                else if (d.Type == "dir|back") whereDesc = I18n.T("dyn.where.dirback");
+                else if (d.Type == "desktop") whereDesc = I18n.T("dyn.where.desktop");
+                else if (d.Type == "taskbar") whereDesc = I18n.T("dyn.where.taskbar");
                 if (!string.IsNullOrEmpty(d.Exts)) whereDesc += " [" + d.Exts + "]";
 
                 string keyDesc = "";
-                if (d.KeyMod == "shift") keyDesc = " + 按住 Shift";
-                else if (d.KeyMod == "ctrl") keyDesc = " + 按住 Ctrl";
-                else if (d.KeyMod == "alt") keyDesc = " + 按住 Alt";
+                if (d.KeyMod == "shift") keyDesc = I18n.T("dyn.key.shift");
+                else if (d.KeyMod == "ctrl") keyDesc = I18n.T("dyn.key.ctrl");
+                else if (d.KeyMod == "alt") keyDesc = I18n.T("dyn.key.alt");
 
-                string admDesc = d.Admin ? " (管理员)" : "";
+                string admDesc = d.Admin ? I18n.T("dyn.admin_suffix") : "";
                 string summary = whereDesc + keyDesc + " → " + d.Title + admDesc;
                 int idx = i;
                 _panelDynItems.Children.Add(CreateDeleteRowCard(summary, "[" + d.Cmd + "]", d.Cmd + " " + d.Args, (s, e) =>
@@ -720,44 +895,54 @@ namespace RightClickStudio
             }
         }
 
-        public void LoadCategory(CategoryDef category)
+        private void UpdateCategoryActionAndStatus()
         {
-            _currentCategory = category;
-            if (category.Kind == "SysOrganize")
+            if (_currentCategory == null) return;
+            if (_currentCategory.Kind == "SysOrganize")
             {
-                _btnNewItem.Content = "+ 新建菜单项";
+                _btnNewItem.Content = I18n.T("btn.new_item");
                 _btnNewItem.IsEnabled = false;
-                _currentItems = new List<MenuItemEntry>();
-                _txtStatusPath.Text = "一键整理系统默认冗余项（隐藏 / 折叠进更多选项 / 按住 Shift 才显示）";
+                _txtStatusPath.Text = I18n.T("status.sysorg");
             }
-            else if (category.Kind == "BuiltinMods")
+            else if (_currentCategory.Kind == "BuiltinMods")
             {
-                _btnNewItem.Content = "+ 新建菜单项";
+                _btnNewItem.Content = I18n.T("btn.new_item");
                 _btnNewItem.IsEnabled = false;
-                _currentItems = new List<MenuItemEntry>();
-                _txtStatusPath.Text = "控制 Nilesoft Shell 官方内置功能模块的开启与关闭";
+                _txtStatusPath.Text = I18n.T("status.builtin");
             }
-            else if (category.Kind == "HideText")
+            else if (_currentCategory.Kind == "HideText")
             {
-                _btnNewItem.Content = "+ 添加关键词";
+                _btnNewItem.Content = I18n.T("btn.add_keyword");
                 _btnNewItem.IsEnabled = true;
-                _currentItems = new List<MenuItemEntry>();
-                _txtStatusPath.Text = string.Format("分类「按文字隐藏」共 {0} 条关键词", _hideKeywordsList.Count);
+                _txtStatusPath.Text = I18n.F("status.hidetext", _hideKeywordsList.Count);
             }
-            else if (category.Kind == "ShiftOnly")
+            else if (_currentCategory.Kind == "ShiftOnly")
             {
-                _btnNewItem.Content = "+ 添加 Shift 规则";
+                _btnNewItem.Content = I18n.T("btn.add_shiftonly");
                 _btnNewItem.IsEnabled = true;
-                _currentItems = new List<MenuItemEntry>();
-                _txtStatusPath.Text = string.Format("分类「Shift才显示」共 {0} 条规则（平时隐藏，按住 Shift 右键才显示）", _shiftKeywordsList.Count);
+                _txtStatusPath.Text = I18n.F("status.shiftonly", _shiftKeywordsList.Count);
             }
             else
             {
-                _btnNewItem.Content = "+ 新建菜单项";
-                _btnNewItem.IsEnabled = (category.Kind == "HKCR");
-                _currentItems = RegistryScanner.GetCategoryItems(category);
-                _txtStatusPath.Text = string.Format("分类「{0}」共扫描到 {1} 项", category.Label, _currentItems.Count);
+                _btnNewItem.Content = I18n.T("btn.new_item");
+                _btnNewItem.IsEnabled = (_currentCategory.Kind == "HKCR");
+                string catLabel = I18n.T("cat." + _currentCategory.Key, _currentCategory.Label);
+                _txtStatusPath.Text = I18n.F("status.cat_count", catLabel, _currentItems.Count);
             }
+        }
+
+        public void LoadCategory(CategoryDef category)
+        {
+            _currentCategory = category;
+            if (category.Kind == "SysOrganize" || category.Kind == "BuiltinMods" || category.Kind == "HideText" || category.Kind == "ShiftOnly")
+            {
+                _currentItems = new List<MenuItemEntry>();
+            }
+            else
+            {
+                _currentItems = RegistryScanner.GetCategoryItems(category);
+            }
+            UpdateCategoryActionAndStatus();
             RenderItemList();
         }
 
@@ -771,7 +956,9 @@ namespace RightClickStudio
             {
                 foreach (SysOrganizeDef sd in NilesoftEngine.GetSysOrganizeDefs())
                 {
-                    if (filter != "" && sd.Label.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0 && sd.Desc.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    string sdLabel = I18n.T("sysorg." + sd.Id + ".label", sd.Label);
+                    string sdDesc = I18n.T("sysorg." + sd.Id + ".desc", sd.Desc);
+                    if (filter != "" && sdLabel.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0 && sdDesc.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0 && sd.Label.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0) continue;
 
                     Border rowBorder = new Border
                     {
@@ -788,15 +975,15 @@ namespace RightClickStudio
                     g.ColumnDefinitions.Add(c1); g.ColumnDefinitions.Add(c2);
 
                     StackPanel sp = new StackPanel { Orientation = Orientation.Horizontal };
-                    sp.Children.Add(new TextBlock { Text = sd.Label, FontSize = 13.5, Foreground = (Brush)bc.ConvertFromString("#EAEAEA") });
-                    sp.Children.Add(new TextBlock { Text = "  (" + sd.Desc + ")", FontSize = 11.5, Foreground = (Brush)bc.ConvertFromString("#8C92A4") });
+                    sp.Children.Add(new TextBlock { Text = sdLabel, FontSize = 13.5, Foreground = (Brush)bc.ConvertFromString("#EAEAEA") });
+                    sp.Children.Add(new TextBlock { Text = "  (" + sdDesc + ")", FontSize = 11.5, Foreground = (Brush)bc.ConvertFromString("#8C92A4") });
                     Grid.SetColumn(sp, 0);
 
-                    ComboBox cmb = new ComboBox { Width = 155 };
-                    cmb.Items.Add(new ComboBoxItem { Tag = "default", Content = "默认显示" });
-                    cmb.Items.Add(new ComboBoxItem { Tag = "remove", Content = "彻底隐藏" });
-                    cmb.Items.Add(new ComboBoxItem { Tag = "more", Content = "折进「更多选项」" });
-                    cmb.Items.Add(new ComboBoxItem { Tag = "shift", Content = "按住 Shift 才显示" });
+                    ComboBox cmb = new ComboBox { Width = 165 };
+                    cmb.Items.Add(new ComboBoxItem { Tag = "default", Content = I18n.T("sysorg.opt.default") });
+                    cmb.Items.Add(new ComboBoxItem { Tag = "remove", Content = I18n.T("sysorg.opt.remove") });
+                    cmb.Items.Add(new ComboBoxItem { Tag = "more", Content = I18n.T("sysorg.opt.more") });
+                    cmb.Items.Add(new ComboBoxItem { Tag = "shift", Content = I18n.T("sysorg.opt.shift") });
 
                     string curVal;
                     if (!_sysOrganizeState.TryGetValue(sd.Id, out curVal)) curVal = "default";
@@ -815,7 +1002,7 @@ namespace RightClickStudio
                     };
                     Grid.SetColumn(cmb, 1);
 
-                    rowBorder.MouseEnter += (s, e) => { _txtStatusPath.Text = "Nilesoft 系统项标识符: " + ((SysOrganizeDef)((Border)s).Tag).Id; };
+                    rowBorder.MouseEnter += (s, e) => { _txtStatusPath.Text = I18n.F("status.sysorg_id", ((SysOrganizeDef)((Border)s).Tag).Id); };
                     g.Children.Add(sp); g.Children.Add(cmb);
                     rowBorder.Child = g;
                     _panelItems.Children.Add(rowBorder);
@@ -827,7 +1014,8 @@ namespace RightClickStudio
             {
                 foreach (BuiltinModuleDef bm in NilesoftEngine.GetBuiltinModuleDefs())
                 {
-                    if (filter != "" && bm.Label.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    string bmLabel = I18n.T("mod." + bm.Key + ".desc", bm.Label);
+                    if (filter != "" && bmLabel.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0 && bm.Label.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0) continue;
 
                     Border rowBorder = new Border
                     {
@@ -843,7 +1031,7 @@ namespace RightClickStudio
                     ColumnDefinition c2 = new ColumnDefinition(); c2.Width = GridLength.Auto;
                     g.ColumnDefinitions.Add(c1); g.ColumnDefinitions.Add(c2);
 
-                    TextBlock lbl = new TextBlock { Text = bm.Label, FontSize = 13.5, Foreground = (Brush)bc.ConvertFromString("#EAEAEA") };
+                    TextBlock lbl = new TextBlock { Text = bmLabel, FontSize = 13.5, Foreground = (Brush)bc.ConvertFromString("#EAEAEA") };
                     Grid.SetColumn(lbl, 0);
 
                     CheckBox toggle = new CheckBox { Style = (Style)_window.Resources["ToggleSwitch"] };
@@ -871,7 +1059,7 @@ namespace RightClickStudio
             {
                 bool isShift = (_currentCategory.Kind == "ShiftOnly");
                 List<string> targetList = isShift ? _shiftKeywordsList : _hideKeywordsList;
-                string tagText = isShift ? "[按住 Shift 才显示]" : "[按文字隐藏]";
+                string tagText = isShift ? I18n.T("tag.shiftonly") : I18n.T("tag.hidetext");
                 string customFile = Path.Combine(_nilesoftDir, @"imports\custom.nss");
 
                 foreach (string kw in targetList.ToArray())
@@ -883,7 +1071,7 @@ namespace RightClickStudio
                         targetList.Remove(kwCopy);
                         _nilesoftDirty = true;
                         UpdateSaveBadge();
-                        _txtStatusPath.Text = string.Format("已移除「{0}」(点击「保存并应用」生效)", kwCopy);
+                        _txtStatusPath.Text = I18n.F("status.removed_pending", kwCopy);
                         RenderItemList();
                     }));
                 }
@@ -915,12 +1103,12 @@ namespace RightClickStudio
 
                 StackPanel sp = new StackPanel { Orientation = Orientation.Horizontal };
                 sp.Children.Add(new TextBlock { Text = item.DisplayName, FontSize = 13.5, Foreground = (Brush)bc.ConvertFromString("#EAEAEA") });
-                sp.Children.Add(new TextBlock { Text = "  " + item.TypeTag, FontSize = 11.5, Foreground = (Brush)bc.ConvertFromString("#8C92A4") });
+                sp.Children.Add(new TextBlock { Text = "  " + TranslateTypeTag(item.TypeTag), FontSize = 11.5, Foreground = (Brush)bc.ConvertFromString("#8C92A4") });
                 Grid.SetColumn(sp, 0);
 
                 Button btnLoc = new Button
                 {
-                    Content = "定位",
+                    Content = I18n.T("btn.locate"),
                     Padding = new Thickness(8, 2, 8, 2),
                     Margin = new Thickness(8, 0, 10, 0),
                     FontSize = 11.5,
@@ -937,7 +1125,7 @@ namespace RightClickStudio
                     else
                     {
                         Clipboard.SetText(it.RegPath);
-                        _txtStatusPath.Text = "已复制路径: " + it.RegPath;
+                        _txtStatusPath.Text = I18n.F("status.copied_path", it.RegPath);
                     }
                 };
                 Grid.SetColumn(btnLoc, 1);
@@ -972,8 +1160,8 @@ namespace RightClickStudio
             if (_currentCategory.Kind == "HideText" || _currentCategory.Kind == "ShiftOnly")
             {
                 bool isShift = (_currentCategory.Kind == "ShiftOnly");
-                string title = isShift ? "添加 Shift 才显示规则" : "添加按文字隐藏关键词";
-                string prompt = isShift ? "输入平时隐藏、按住 Shift 右键才显示的菜单文字（多个用 | 隔开）：" : "输入菜单上显示的文字（也可粘贴多个用 | 隔开）：";
+                string title = isShift ? I18n.T("dlg.add_shiftonly.title") : I18n.T("dlg.add_hidetext.title");
+                string prompt = isShift ? I18n.T("dlg.add_shiftonly.prompt") : I18n.T("dlg.add_hidetext.prompt");
                 string rawKw = Dialogs.ShowSimpleInputDialog(_window, title, prompt);
                 List<string> targetList = isShift ? _shiftKeywordsList : _hideKeywordsList;
                 if (!string.IsNullOrWhiteSpace(rawKw))
@@ -989,18 +1177,20 @@ namespace RightClickStudio
                 return;
             }
             if (_currentCategory.Kind != "HKCR") return;
-            PendingNewItem created = Dialogs.ShowNewMenuItemDialog(_window, _currentCategory.Label, _currentCategory.Scope);
+            string catLabel = I18n.T("cat." + _currentCategory.Key, _currentCategory.Label);
+            PendingNewItem created = Dialogs.ShowNewMenuItemDialog(_window, catLabel, _currentCategory.Scope);
             if (created != null)
             {
                 _pendingNewItems.Add(created);
                 UpdateSaveBadge();
-                _txtStatusPath.Text = "已加入待新建队列: " + created.Title + " (点击「保存并应用」生效)";
+                _txtStatusPath.Text = I18n.F("status.queued_new", created.Title);
             }
         }
 
         private NilesoftFullState BuildStateFromUI()
         {
             NilesoftFullState st = new NilesoftFullState();
+            st.Language = I18n.CurrentLang;
             st.Dark = ((ComboBoxItem)_cmbDark.SelectedItem).Tag.ToString();
             st.Effect = int.Parse(((ComboBoxItem)_cmbEffect.SelectedItem).Tag.ToString());
             st.Opacity = (int)_sldOpacity.Value;
@@ -1067,7 +1257,7 @@ namespace RightClickStudio
         {
             if (!File.Exists(Path.Combine(_backupDir, "theme.nss.bak")) && !File.Exists(Path.Combine(_backupDir, "shell.nss.bak")))
             {
-                MessageBox.Show(_window, "还没有可恢复的备份文件（首次保存后会自动生成）。", "提示");
+                MessageBox.Show(_window, I18n.T("msg.no_backup_yet"), I18n.T("msg.info"));
                 return;
             }
             try
@@ -1082,11 +1272,11 @@ namespace RightClickStudio
                 if (p != null) p.WaitForExit();
                 LoadNilesoftFields();
                 if (_currentCategory != null) LoadCategory(_currentCategory);
-                MessageBox.Show(_window, "已恢复到上一次保存前的备份配置！", "完成");
+                MessageBox.Show(_window, I18n.T("msg.restore_done"), I18n.T("msg.done"));
             }
             catch (Exception ex)
             {
-                MessageBox.Show(_window, "恢复失败或已取消提权：" + ex.Message, "提示");
+                MessageBox.Show(_window, I18n.F("msg.restore_fail", ex.Message), I18n.T("msg.info"));
             }
         }
 
@@ -1205,13 +1395,13 @@ namespace RightClickStudio
                     if (p != null) p.WaitForExit();
                     if (p != null && p.ExitCode != 0)
                     {
-                        MessageBox.Show(_window, "部分管理员写入操作返回非零退出码: " + p.ExitCode, "提示");
+                        MessageBox.Show(_window, I18n.F("msg.apply_nonzero", p.ExitCode), I18n.T("msg.info"));
                         return;
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(_window, "管理员操作未完成：" + ex.Message, "提示");
+                    MessageBox.Show(_window, I18n.F("msg.apply_fail", ex.Message), I18n.T("msg.info"));
                     return;
                 }
             }
@@ -1221,7 +1411,7 @@ namespace RightClickStudio
             _nilesoftDirty = false;
             UpdateSaveBadge();
             if (_currentCategory != null) LoadCategory(_currentCategory);
-            MessageBox.Show(_window, "已全部保存并生效！", "完成");
+            MessageBox.Show(_window, I18n.T("msg.apply_done"), I18n.T("msg.done"));
         }
 
         private static Window LoadMainXaml()
@@ -1306,14 +1496,26 @@ namespace RightClickStudio
         </Grid.RowDefinitions>
 
         <Border Grid.Row='0' Background='#25252E' BorderBrush='#353542' BorderThickness='0,0,0,1' Padding='14,0'>
-            <StackPanel Orientation='Horizontal' VerticalAlignment='Center'>
-                <Button x:Name='BtnNavContext' Content='右键瘦身' Background='#2D6CDF' BorderBrush='#3B7DF2' FontWeight='SemiBold' Margin='0,0,8,0'/>
-                <Button x:Name='BtnNavToolbox' Content='快捷工具箱' Margin='0,0,8,0'/>
-                <Button x:Name='BtnNavDynamic' Content='条件动态菜单' Margin='0,0,8,0'/>
-                <Button x:Name='BtnNavTheme' Content='外观与预览' Margin='0,0,12,0'/>
-                <Button x:Name='BtnRefresh' Content='刷新' Margin='0,0,10,0'/>
-                <TextBlock Text='纯原生 C# 单文件 · 按需打开，关闭后零后台进程' Foreground='#8E8E9E' FontSize='12' Margin='8,0,0,0'/>
-            </StackPanel>
+            <Grid VerticalAlignment='Center'>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width='*'/>
+                    <ColumnDefinition Width='Auto'/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column='0' Orientation='Horizontal' VerticalAlignment='Center'>
+                    <Button x:Name='BtnNavContext' Content='右键瘦身' Background='#2D6CDF' BorderBrush='#3B7DF2' FontWeight='SemiBold' Margin='0,0,8,0'/>
+                    <Button x:Name='BtnNavToolbox' Content='快捷工具箱' Margin='0,0,8,0'/>
+                    <Button x:Name='BtnNavDynamic' Content='条件动态菜单' Margin='0,0,8,0'/>
+                    <Button x:Name='BtnNavTheme' Content='外观与预览' Margin='0,0,12,0'/>
+                    <Button x:Name='BtnRefresh' Content='刷新' Margin='0,0,10,0'/>
+                    <TextBlock x:Name='TxtSubtitle' Text='纯原生 C# 单文件 · 按需打开，关闭后零后台进程' Foreground='#8E8E9E' FontSize='12' Margin='8,0,0,0'/>
+                </StackPanel>
+                <ComboBox x:Name='CmbLang' Grid.Column='1' Width='105' VerticalAlignment='Center' ToolTip='Language / 语言 / 言語'>
+                    <ComboBoxItem Tag='zh-CN' Content='简体中文'/>
+                    <ComboBoxItem Tag='en' Content='English'/>
+                    <ComboBoxItem Tag='zh-TW' Content='繁體中文'/>
+                    <ComboBoxItem Tag='ja' Content='日本語'/>
+                </ComboBox>
+            </Grid>
         </Border>
 
         <Grid x:Name='ViewContext' Grid.Row='1'>
@@ -1358,7 +1560,7 @@ namespace RightClickStudio
 
                 <Border Grid.Row='0' Grid.Column='0' Background='#25252E' CornerRadius='8' Padding='16' BorderBrush='#353542' BorderThickness='1'>
                     <StackPanel>
-                        <TextBlock Text='开发与终端 (右键文件夹/空白处)' FontWeight='SemiBold' Foreground='#8CB4FF' FontSize='14' Margin='0,0,0,10'/>
+                        <TextBlock x:Name='TxtTbDevTitle' Text='开发与终端 (右键文件夹/空白处)' FontWeight='SemiBold' Foreground='#8CB4FF' FontSize='14' Margin='0,0,0,10'/>
                         <StackPanel Orientation='Horizontal'>
                             <CheckBox x:Name='ChkQaPwsh' Style='{StaticResource PlainCheck}' Content='在此处打开 PowerShell 7'/>
                             <CheckBox x:Name='ChkQaPwshAdmin' Style='{StaticResource PlainCheck}' Content='以管理员运行' Margin='16,6,0,6' Foreground='#FFD480'/>
@@ -1371,7 +1573,7 @@ namespace RightClickStudio
 
                 <Border Grid.Row='0' Grid.Column='2' Background='#25252E' CornerRadius='8' Padding='16' BorderBrush='#353542' BorderThickness='1'>
                     <StackPanel>
-                        <TextBlock Text='文件处理 (右键文件/文件夹)' FontWeight='SemiBold' Foreground='#8CB4FF' FontSize='14' Margin='0,0,0,10'/>
+                        <TextBlock x:Name='TxtTbFileTitle' Text='文件处理 (右键文件/文件夹)' FontWeight='SemiBold' Foreground='#8CB4FF' FontSize='14' Margin='0,0,0,10'/>
                         <CheckBox x:Name='ChkQaCopyPath' Style='{StaticResource PlainCheck}' Content='复制完整文件路径'/>
                         <CheckBox x:Name='ChkQaCopyName' Style='{StaticResource PlainCheck}' Content='仅复制文件名'/>
                         <CheckBox x:Name='ChkQaSha256' Style='{StaticResource PlainCheck}' Content='计算文件 SHA256 哈希值'/>
@@ -1381,7 +1583,7 @@ namespace RightClickStudio
 
                 <Border Grid.Row='2' Grid.Column='0' Background='#25252E' CornerRadius='8' Padding='16' BorderBrush='#353542' BorderThickness='1'>
                     <StackPanel>
-                        <TextBlock Text='系统一键操作 (仅桌面/任务栏右键出现)' FontWeight='SemiBold' Foreground='#8CB4FF' FontSize='14' Margin='0,0,0,10'/>
+                        <TextBlock x:Name='TxtTbSysTitle' Text='系统一键操作 (仅桌面/任务栏右键出现)' FontWeight='SemiBold' Foreground='#8CB4FF' FontSize='14' Margin='0,0,0,10'/>
                         <CheckBox x:Name='ChkQaRestart' Style='{StaticResource PlainCheck}' Content='重启资源管理器 (修复桌面/任务栏卡顿)'/>
                         <CheckBox x:Name='ChkQaRefreshIcon' Style='{StaticResource PlainCheck}' Content='刷新桌面与图标缓存'/>
                         <CheckBox x:Name='ChkQaSleepMonitor' Style='{StaticResource PlainCheck}' Content='立即关闭显示器 (一键熄屏)'/>
@@ -1393,7 +1595,7 @@ namespace RightClickStudio
                     <StackPanel>
                         <Grid Margin='0,0,0,8'>
                             <Grid.ColumnDefinitions><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='常用目录「前往」子菜单' FontWeight='SemiBold' Foreground='#8CB4FF' FontSize='14'/>
+                            <TextBlock x:Name='TxtTbGotoTitle' Text='常用目录「前往」子菜单' FontWeight='SemiBold' Foreground='#8CB4FF' FontSize='14'/>
                             <Button x:Name='BtnAddGoto' Grid.Column='1' Content='+ 添加自定义目录' Background='#2F6B4E' BorderBrush='#3D8A65' Padding='10,4'/>
                         </Grid>
                         <WrapPanel Margin='0,0,0,8'>
@@ -1416,7 +1618,7 @@ namespace RightClickStudio
             </Grid.RowDefinitions>
             <Grid Grid.Row='0' Margin='0,0,0,10'>
                 <Grid.ColumnDefinitions><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                <TextBlock Text='条件动态菜单（按位置、文件后缀名、Shift/Ctrl/Alt 按键、管理员身份触发）：' Foreground='#B5B5C3'/>
+                <TextBlock x:Name='TxtDynDesc' Text='条件动态菜单（按位置、文件后缀名、Shift/Ctrl/Alt 按键、管理员身份触发）：' Foreground='#B5B5C3'/>
                 <Button x:Name='BtnAddDyn' Grid.Column='1' Content='+ 向导新增规则' Background='#2F6B4E' BorderBrush='#3D8A65'/>
             </Grid>
             <ScrollViewer Grid.Row='1' VerticalScrollBarVisibility='Auto' Background='#24242C' Padding='10'>
@@ -1432,7 +1634,7 @@ namespace RightClickStudio
 
             <Border Grid.Row='0' Background='#25252E' CornerRadius='6' Padding='10,8' Margin='0,0,0,10' BorderBrush='#353542' BorderThickness='1'>
                 <StackPanel Orientation='Horizontal'>
-                    <TextBlock Text='一键预设皮肤：' Foreground='#8CB4FF' FontWeight='SemiBold' Margin='0,0,10,0'/>
+                    <TextBlock x:Name='TxtPresetsLabel' Text='一键预设皮肤：' Foreground='#8CB4FF' FontWeight='SemiBold' Margin='0,0,10,0'/>
                     <Button x:Name='BtnPresetWin11' Content='Win11 原生毛玻璃' Padding='10,4' Margin='0,0,8,0'/>
                     <Button x:Name='BtnPresetDarkRound' Content='极简暗黑圆角' Padding='10,4' Margin='0,0,8,0'/>
                     <Button x:Name='BtnPresetAcrylic' Content='高透亚克力' Padding='10,4' Margin='0,0,8,0'/>
@@ -1451,10 +1653,10 @@ namespace RightClickStudio
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column='0'>
-                        <TextBlock Text='材质、圆角与间距' FontWeight='SemiBold' Foreground='#8CB4FF' Margin='0,0,0,8'/>
+                        <TextBlock x:Name='TxtThemeMatTitle' Text='材质、圆角与间距' FontWeight='SemiBold' Foreground='#8CB4FF' Margin='0,0,0,8'/>
                         <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='深浅色模式'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtDarkModeLabel' Text='深浅色模式'/>
                             <ComboBox x:Name='CmbDark' Grid.Column='1'>
                                 <ComboBoxItem Tag='auto' Content='自动跟随系统 (auto)'/>
                                 <ComboBoxItem Tag='true' Content='强制深色 (true)'/>
@@ -1462,8 +1664,8 @@ namespace RightClickStudio
                             </ComboBox>
                         </Grid>
                         <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='背景材质效果'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtEffectLabel' Text='背景材质效果'/>
                             <ComboBox x:Name='CmbEffect' Grid.Column='1'>
                                 <ComboBoxItem Tag='2' Content='2 - 亚克力毛玻璃'/>
                                 <ComboBoxItem Tag='3' Content='3 - 云母效果 (Mica)'/>
@@ -1472,97 +1674,97 @@ namespace RightClickStudio
                             </ComboBox>
                         </Grid>
                         <Grid Margin='0,6'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='*'/><ColumnDefinition Width='36'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='背景不透明度'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='*'/><ColumnDefinition Width='36'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtOpacityLabel' Text='背景不透明度'/>
                             <Slider x:Name='SldOpacity' Grid.Column='1' Minimum='20' Maximum='100' TickFrequency='1' IsSnapToTickEnabled='True' VerticalAlignment='Center'/>
                             <TextBlock x:Name='TxtOpacity' Grid.Column='2' HorizontalAlignment='Right'/>
                         </Grid>
                         <Grid Margin='0,6'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='*'/><ColumnDefinition Width='36'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='外框圆角 (0-3)'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='*'/><ColumnDefinition Width='36'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtBorderRadiusLabel' Text='外框圆角 (0-3)'/>
                             <Slider x:Name='SldBorderRadius' Grid.Column='1' Minimum='0' Maximum='3' TickFrequency='1' IsSnapToTickEnabled='True' VerticalAlignment='Center'/>
                             <TextBlock x:Name='TxtBorderRadius' Grid.Column='2' HorizontalAlignment='Right'/>
                         </Grid>
                         <Grid Margin='0,6'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='*'/><ColumnDefinition Width='36'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='悬停条圆角 (0-3)'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='*'/><ColumnDefinition Width='36'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtItemRadiusLabel' Text='悬停条圆角 (0-3)'/>
                             <Slider x:Name='SldItemRadius' Grid.Column='1' Minimum='0' Maximum='3' TickFrequency='1' IsSnapToTickEnabled='True' VerticalAlignment='Center'/>
                             <TextBlock x:Name='TxtItemRadius' Grid.Column='2' HorizontalAlignment='Right'/>
                         </Grid>
                         <Grid Margin='0,6'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='65'/><ColumnDefinition Width='16'/><ColumnDefinition Width='65'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='外框边距 [左,上]'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='65'/><ColumnDefinition Width='16'/><ColumnDefinition Width='65'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtBorderPadLabel' Text='外框边距 [左,上]'/>
                             <TextBox x:Name='TxtBorderPadX' Grid.Column='1'/>
                             <TextBlock Grid.Column='2' Text=',' HorizontalAlignment='Center'/>
                             <TextBox x:Name='TxtBorderPadY' Grid.Column='3'/>
                         </Grid>
                         <Grid Margin='0,6'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='65'/><ColumnDefinition Width='16'/><ColumnDefinition Width='65'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='条目行距 [左,上]'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='65'/><ColumnDefinition Width='16'/><ColumnDefinition Width='65'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtItemPadLabel' Text='条目行距 [左,上]'/>
                             <TextBox x:Name='TxtItemPadX' Grid.Column='1'/>
                             <TextBlock Grid.Column='2' Text=',' HorizontalAlignment='Center'/>
                             <TextBox x:Name='TxtItemPadY' Grid.Column='3'/>
                         </Grid>
                         <Grid Margin='0,6'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='75'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='弹出延迟 (ms)'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='75'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtShowDelayLabel' Text='弹出延迟 (ms)'/>
                             <TextBox x:Name='TxtShowDelay' Grid.Column='1'/>
-                            <TextBlock Grid.Column='2' Text=' (0=秒开)' Foreground='#9A9AA8'/>
+                            <TextBlock x:Name='TxtShowDelayHint' Grid.Column='2' Text=' (0=秒开)' Foreground='#9A9AA8'/>
                         </Grid>
                         <CheckBox x:Name='ChkShadow' Style='{StaticResource PlainCheck}' Content='启用外框阴影 (shadow)' Margin='0,10,0,0'/>
                         <CheckBox x:Name='ChkImageEnabled' Style='{StaticResource PlainCheck}' Content='显示菜单图标 (image.enabled)'/>
                     </StackPanel>
 
                     <StackPanel Grid.Column='2'>
-                        <TextBlock Text='字体与配色（点色块取色 / 默认=auto）' FontWeight='SemiBold' Foreground='#8CB4FF' Margin='0,0,0,8'/>
+                        <TextBlock x:Name='TxtThemeColorTitle' Text='字体与配色（点色块取色 / 默认=auto）' FontWeight='SemiBold' Foreground='#8CB4FF' Margin='0,0,0,8'/>
                         <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='字体名称'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtFontNameLabel' Text='字体名称'/>
                             <TextBox x:Name='TxtFontName' Grid.Column='1'/>
                         </Grid>
                         <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='字体大小'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtFontSizeLabel' Text='字体大小'/>
                             <TextBox x:Name='TxtFontSize' Grid.Column='1'/>
                         </Grid>
                         <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='背景颜色'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtBgColorLabel' Text='背景颜色'/>
                             <Button x:Name='BtnPickBgColor' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
                             <TextBox x:Name='TxtBgColor' Grid.Column='2'/>
                             <Button x:Name='BtnResetBgColor' Grid.Column='3' Content='默认' Padding='6,4' Margin='4,0,0,0' FontSize='11'/>
                         </Grid>
                         <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='边框颜色'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtBorderColorLabel' Text='边框颜色'/>
                             <Button x:Name='BtnPickBorderColor' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
                             <TextBox x:Name='TxtBorderColor' Grid.Column='2'/>
                             <Button x:Name='BtnResetBorderColor' Grid.Column='3' Content='默认' Padding='6,4' Margin='4,0,0,0' FontSize='11'/>
                         </Grid>
                         <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='文字默认色'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtTextNormalLabel' Text='文字默认色'/>
                             <Button x:Name='BtnPickTextNormal' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
                             <TextBox x:Name='TxtTextNormal' Grid.Column='2'/>
                             <Button x:Name='BtnResetTextNormal' Grid.Column='3' Content='默认' Padding='6,4' Margin='4,0,0,0' FontSize='11'/>
                         </Grid>
                         <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='文字悬停色'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtTextSelectLabel' Text='文字悬停色'/>
                             <Button x:Name='BtnPickTextSelect' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
                             <TextBox x:Name='TxtTextSelect' Grid.Column='2'/>
                             <Button x:Name='BtnResetTextSelect' Grid.Column='3' Content='默认' Padding='6,4' Margin='4,0,0,0' FontSize='11'/>
                         </Grid>
                         <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='悬停背景色'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtBackSelectLabel' Text='悬停背景色'/>
                             <Button x:Name='BtnPickBackSelect' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
                             <TextBox x:Name='TxtBackSelect' Grid.Column='2'/>
                             <Button x:Name='BtnResetBackSelect' Grid.Column='3' Content='默认' Padding='6,4' Margin='4,0,0,0' FontSize='11'/>
                         </Grid>
                         <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock Text='分割线颜色'/>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name='TxtSepColorLabel' Text='分割线颜色'/>
                             <Button x:Name='BtnPickSepColor' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
                             <TextBox x:Name='TxtSepColor' Grid.Column='2'/>
                             <Button x:Name='BtnResetSepColor' Grid.Column='3' Content='默认' Padding='6,4' Margin='4,0,0,0' FontSize='11'/>
@@ -1570,7 +1772,7 @@ namespace RightClickStudio
                     </StackPanel>
 
                     <StackPanel Grid.Column='4'>
-                        <TextBlock Text='实时右键菜单效果预览' FontWeight='SemiBold' Foreground='#8CB4FF' Margin='0,0,0,8'/>
+                        <TextBlock x:Name='TxtPreviewTitle' Text='实时右键菜单效果预览' FontWeight='SemiBold' Foreground='#8CB4FF' Margin='0,0,0,8'/>
                         <Border CornerRadius='8' Padding='18' BorderBrush='#353545' BorderThickness='1'>
                             <Border.Background>
                                 <LinearGradientBrush StartPoint='0,0' EndPoint='1,1'>
@@ -1612,7 +1814,7 @@ namespace RightClickStudio
                                 </StackPanel>
                             </Border>
                         </Border>
-                        <TextBlock Text='注：实时模拟圆角/透明度/配色/边距/阴影效果' Foreground='#8E8E9E' FontSize='11.5' Margin='0,8,0,0' TextWrapping='Wrap'/>
+                        <TextBlock x:Name='TxtPreviewNote' Text='注：实时模拟圆角/透明度/配色/边距/阴影效果' Foreground='#8E8E9E' FontSize='11.5' Margin='0,8,0,0' TextWrapping='Wrap'/>
                     </StackPanel>
                 </Grid>
             </ScrollViewer>

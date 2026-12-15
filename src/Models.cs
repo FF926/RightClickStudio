@@ -158,6 +158,7 @@ namespace RightClickStudio
 
     public class AppRulesJson
     {
+        public string Language { get; set; }
         public List<string> HideKeywords { get; set; }
         public List<string> ShiftOnlyKeywords { get; set; }
         public Dictionary<string, string> SysOrganize { get; set; }
@@ -182,6 +183,7 @@ namespace RightClickStudio
 
     public class NilesoftFullState
     {
+        public string Language { get; set; }
         public string Dark { get; set; }
         public int Effect { get; set; }
         public int Opacity { get; set; }

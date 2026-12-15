@@ -62,6 +62,7 @@ namespace RightClickStudio
         public static NilesoftFullState LoadConfig(string nilesoftDir, string rulesJsonPath)
         {
             NilesoftFullState cfg = new NilesoftFullState();
+            cfg.Language = I18n.DetectDefaultLang();
             foreach (SysOrganizeDef sd in GetSysOrganizeDefs()) cfg.SysOrganize[sd.Id] = "default";
 
             string themePath = Path.Combine(nilesoftDir, @"imports\theme.nss");
@@ -112,6 +113,7 @@ namespace RightClickStudio
                     AppRulesJson j = js.Deserialize<AppRulesJson>(raw);
                     if (j != null)
                     {
+                        if (!string.IsNullOrWhiteSpace(j.Language)) cfg.Language = I18n.NormalizeLang(j.Language);
                         if (j.HideKeywords != null) cfg.HideKeywords = j.HideKeywords;
                         if (j.ShiftOnlyKeywords != null) cfg.ShiftOnlyKeywords = j.ShiftOnlyKeywords;
                         if (j.SysOrganize != null)
@@ -161,6 +163,7 @@ namespace RightClickStudio
 
             AppRulesJson obj = new AppRulesJson
             {
+                Language = state.Language,
                 HideKeywords = state.HideKeywords,
                 ShiftOnlyKeywords = state.ShiftOnlyKeywords,
                 SysOrganize = state.SysOrganize,
@@ -183,6 +186,35 @@ namespace RightClickStudio
             };
             JavaScriptSerializer js = new JavaScriptSerializer();
             File.WriteAllText(rulesJsonPath, js.Serialize(obj), Encoding.UTF8);
+        }
+
+        public static void UpdateLanguageOnly(string nilesoftDir, string rulesJsonPath, string lang)
+        {
+            try
+            {
+                string norm = I18n.NormalizeLang(lang);
+                if (!File.Exists(rulesJsonPath))
+                {
+                    NilesoftFullState baseState = LoadConfig(nilesoftDir, rulesJsonPath);
+                    baseState.Language = norm;
+                    SaveRulesJson(baseState, rulesJsonPath);
+                    return;
+                }
+                JavaScriptSerializer js = new JavaScriptSerializer();
+                AppRulesJson obj = js.Deserialize<AppRulesJson>(File.ReadAllText(rulesJsonPath, Encoding.UTF8));
+                if (obj == null)
+                {
+                    NilesoftFullState baseState = LoadConfig(nilesoftDir, rulesJsonPath);
+                    baseState.Language = norm;
+                    SaveRulesJson(baseState, rulesJsonPath);
+                    return;
+                }
+                obj.Language = norm;
+                string dir = Path.GetDirectoryName(rulesJsonPath);
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(rulesJsonPath, js.Serialize(obj), Encoding.UTF8);
+            }
+            catch { }
         }
 
         private static string FormatNssColor(string val)
