@@ -321,7 +321,7 @@ namespace RightClickStudio
             R("dyn.admin_suffix", " (管理员)", " (Admin)", " (系統管理員)", " (管理者)");
 
             // Theme & Preview Page
-            R("theme.presets", "社区与系统主题预设", "Ready Themes (Community & System)", "社群與系統主題預設", "テーマプリセット（コミュニティ・標準）");
+            R("theme.presets", "主题预设", "Theme Presets", "主題預設", "テーマプリセット");
             R("preset.win11", "Win11 原生毛玻璃", "Win11 Acrylic", "Win11 原生毛玻璃", "Win11 アクリル");
             R("preset.darkround", "极简暗黑圆角", "Dark Rounded", "極簡暗黑圓角", "ダーク角丸");
             R("preset.acrylic", "高透亚克力", "Crystal Acrylic", "高透亞克力", "高透過アクリル");

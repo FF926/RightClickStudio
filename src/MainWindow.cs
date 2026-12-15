@@ -312,7 +312,19 @@ namespace RightClickStudio
             DoEvents(_window.Dispatcher);
 
             SwitchMainView("context");
-            _lstCategories.SelectedIndex = 1;
+            for (int i = 0; i < _lstCategories.Items.Count; i++)
+            {
+                ListBoxItem lbi = _lstCategories.Items[i] as ListBoxItem;
+                if (lbi != null && ((CategoryDef)lbi.Tag).Key == "HideText") { _lstCategories.SelectedIndex = i; break; }
+            }
+            DoEvents(_window.Dispatcher);
+            SaveVisualPng(root, Path.Combine(outDir, "01b-hide-text.png"));
+
+            for (int i = 0; i < _lstCategories.Items.Count; i++)
+            {
+                ListBoxItem lbi = _lstCategories.Items[i] as ListBoxItem;
+                if (lbi != null && ((CategoryDef)lbi.Tag).Key == "File") { _lstCategories.SelectedIndex = i; break; }
+            }
             DoEvents(_window.Dispatcher);
             SaveVisualPng(root, Path.Combine(outDir, "01-cleaner.png"));
 
@@ -1814,7 +1826,7 @@ namespace RightClickStudio
                 <StackPanel>
                     <Border Background='#1C1E26' CornerRadius='10' Padding='16' Margin='0,0,0,12' BorderBrush='#2B2F3D' BorderThickness='1'>
                         <StackPanel>
-                            <TextBlock x:Name='TxtPresetsLabel' Text='社区与系统主题预设' Foreground='#93B4FF' FontWeight='SemiBold' FontSize='14' Margin='0,0,0,10'/>
+                            <TextBlock x:Name='TxtPresetsLabel' Text='主题预设' Foreground='#93B4FF' FontWeight='SemiBold' FontSize='14' Margin='0,0,0,10'/>
                             <WrapPanel x:Name='PanelThemePresets'/>
                         </StackPanel>
                     </Border>
@@ -1976,16 +1988,37 @@ namespace RightClickStudio
                         <RowDefinition Height='Auto'/>
                     </Grid.RowDefinitions>
                     <TextBlock x:Name='TxtPreviewTitle' Grid.Row='0' Text='实时右键菜单效果预览' FontWeight='SemiBold' Foreground='#93B4FF' FontSize='14' Margin='0,0,0,12'/>
-                    <Border Grid.Row='1' CornerRadius='10' Padding='14' BorderBrush='#32374A' BorderThickness='1'>
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint='0,0' EndPoint='1,1'>
-                                <GradientStop Color='#1D2B64' Offset='0.0'/>
-                                <GradientStop Color='#3A2B6B' Offset='0.45'/>
-                                <GradientStop Color='#7A3E65' Offset='0.78'/>
-                                <GradientStop Color='#1E4D5C' Offset='1.0'/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Grid VerticalAlignment='Center'>
+                    <Border Grid.Row='1' CornerRadius='10' BorderBrush='#32374A' BorderThickness='1' ClipToBounds='True' Background='#0B1324'>
+                        <Grid>
+                            <Grid IsHitTestVisible='False'>
+                                <Ellipse Width='320' Height='320' Margin='-90,-100,0,0' HorizontalAlignment='Left' VerticalAlignment='Top'>
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color='#B82563EB' Offset='0.0'/>
+                                            <GradientStop Color='#4838BDF8' Offset='0.52'/>
+                                            <GradientStop Color='#000B1324' Offset='1.0'/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <Ellipse Width='300' Height='300' Margin='0,0,-80,-90' HorizontalAlignment='Right' VerticalAlignment='Bottom'>
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color='#B006B6D4' Offset='0.0'/>
+                                            <GradientStop Color='#456366F1' Offset='0.55'/>
+                                            <GradientStop Color='#000B1324' Offset='1.0'/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <Ellipse Width='240' Height='240' HorizontalAlignment='Center' VerticalAlignment='Center' Margin='20,10,0,0'>
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color='#683B82F6' Offset='0.0'/>
+                                            <GradientStop Color='#000B1324' Offset='1.0'/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                            </Grid>
+                            <Grid VerticalAlignment='Center' Margin='14'>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width='1.12*'/>
                                 <ColumnDefinition Width='8'/>
@@ -2067,6 +2100,7 @@ namespace RightClickStudio
                                     </Border>
                                 </StackPanel>
                             </Border>
+                            </Grid>
                         </Grid>
                     </Border>
                     <TextBlock x:Name='TxtPreviewNote' Grid.Row='2' Text='注：实时模拟圆角/透明度/配色/边距/阴影效果' Foreground='#8B91A6' FontSize='11.5' Margin='0,10,0,0' TextWrapping='Wrap'/>

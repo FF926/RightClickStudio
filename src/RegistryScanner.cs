@@ -34,6 +34,9 @@ namespace RightClickStudio
             return new List<CategoryDef>
             {
                 new CategoryDef("SysOrganize", "系统项整理",  "SysOrganize", "SysOrganize"),
+                new CategoryDef("HideText",    "按文字隐藏",  "HideText",    "HideText"),
+                new CategoryDef("ShiftOnly",   "Shift才显示", "ShiftOnly",   "ShiftOnly"),
+                new CategoryDef("BuiltinMods", "内置模块",    "BuiltinMods", "BuiltinMods"),
                 new CategoryDef("File",        "文件",        "HKCR",        "*"),
                 new CategoryDef("Folder",      "文件夹",      "HKCR",        "Folder"),
                 new CategoryDef("Directory",   "目录",        "HKCR",        "Directory"),
@@ -47,10 +50,7 @@ namespace RightClickStudio
                 new CategoryDef("ShellNew",    "新建菜单",    "ShellNew",    "ShellNew"),
                 new CategoryDef("SendTo",      "发送到",      "SendTo",      "SendTo"),
                 new CategoryDef("OpenWith",    "打开方式",    "OpenWith",    "Applications"),
-                new CategoryDef("WinX",        "Win+X",       "WinX",        "WinX"),
-                new CategoryDef("HideText",    "按文字隐藏",  "HideText",    "HideText"),
-                new CategoryDef("ShiftOnly",   "Shift才显示", "ShiftOnly",   "ShiftOnly"),
-                new CategoryDef("BuiltinMods", "内置模块",    "BuiltinMods", "BuiltinMods")
+                new CategoryDef("WinX",        "Win+X",       "WinX",        "WinX")
             };
         }
 

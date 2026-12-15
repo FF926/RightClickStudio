@@ -8,35 +8,40 @@
 [![Stack](https://img.shields.io/badge/C%23-.NET%20Framework%204.8%20WPF-68217A.svg)](build.bat)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20%2F%20Portable-2F6B4E.svg)](https://github.com/FF926/RightClickStudio/releases/latest)
 
-> **Windows 10/11 右键菜单管理工具 · 右键菜单清理 · Nilesoft Shell 图形界面 (GUI) · 亚克力 / 云母主题美化**
+> **Windows 10/11 右键菜单精简与清理工具 · 支持按文字关键词屏蔽插件菜单 · Nilesoft Shell 图形界面 (GUI)**
 
-一个纯原生 **C# (.NET Framework 4.8 WPF)** 编写的轻量级绿色单文件工具（约 `253 KB`），无需安装任何运行库，一站式解决 Windows 右键菜单臃肿、第三方扩展难禁用、Nilesoft Shell 配置文件难手写的问题：
+一个纯原生 **C# (.NET Framework 4.8 WPF)** 编写的轻量级绿色单文件工具（约 `256 KB`），无需安装任何运行库，专注解决 **Windows 右键菜单臃肿、第三方软件插件菜单难清理** 的痛点：
+- **重点能力：深度精简右键菜单 & 按文字关键词屏蔽**：既支持从注册表底层无损关闭 14 类系统/软件扩展，也支持**按菜单文字精准屏蔽**第三方软件动态注入的菜单项（如 `WPS`、`金山文档`、`WPS 云文档`、`Git GUI`、`批量压缩` 等），以及一键隐藏/折叠「授予访问权限」「还原以前的版本」等系统冗余项；
 - **4 种界面语言**：支持 **简体中文 / English / 繁體中文 / 日本語**，首次启动自动匹配系统语言，顶部可随时一键切换；
-- **零运行环境依赖**：Win10 / Win11 开箱即用，不需要安装 Python、Node.js 或 .NET SDK；
-- **零后台常驻进程**：按需打开修改，点击「关闭」即彻底退出，不占任何后台内存；
-- **双引擎协同**：把 **Windows 注册表无损禁用/管理** 与 **Nilesoft Shell 可视化主题/动态规则编辑器** 合二为一。
+- **零运行环境依赖 & 零后台常驻**：Win10 / Win11 开箱即用，按需打开修改，关闭后不留任何后台进程；
+- **双引擎协同**：把 **Windows 注册表无损禁用/管理** 与 **Nilesoft Shell 可视化主题（14 套预设）/ 动态规则编辑器** 合二为一。
 
 ---
 
 ## 界面预览
 
-### 1. 右键瘦身（18 个分类 + 底层无损开关）
-扫描并无损开关文件、文件夹、桌面、新建菜单、发送到、打开方式、Win+X 等 14 个原生注册表分类与 4 项 Nilesoft 规则，支持一键定位 DLL/EXE 与按文字关键词隐藏。
+### 1. 按菜单文字精简与屏蔽（一键隐藏 WPS / 批量压缩 / Git GUI 等）
+不用改注册表、不用手写 `.nss` 脚本——直接把「**按菜单文字隐藏**」和「**仅 Shift+右键显示**」置于左侧分类最前方，输入关键字（支持多个用 `|` 隔开，如 `WPS|金山文档|批量压缩|Git GUI`）即可精准屏蔽第三方软件生成的顽固菜单项，保留常用功能、彻底告别冗长右键菜单。
+
+![RightClick Studio 按菜单文字隐藏与右键菜单精简界面](assets/01b-hide-text.png)
+
+### 2. 右键瘦身（18 个分类 + 底层无损开关）
+扫描并无损开关文件、文件夹、桌面、新建菜单、发送到、打开方式、Win+X 等 14 个原生注册表分类与 4 项 Nilesoft 规则，支持一键定位 DLL/EXE 与系统项折叠。
 
 ![RightClick Studio 右键瘦身与 Windows 右键菜单清理界面](assets/01-cleaner.png)
 
-### 2. 快捷工具箱（开发 / 文件 / 系统 / 前往目录）
+### 3. 快捷工具箱（开发 / 文件 / 系统 / 前往目录）
 可视化一键开启 PowerShell 7（支持默认管理员）、Git Bash、VS Code、复制完整路径、计算 SHA256/MD5 哈希、重启资源管理器、一键熄屏及自定义常用跳转目录。
 
 ![RightClick Studio 快捷工具箱与常用目录前往配置界面](assets/02-toolbox.png)
 
-### 3. 条件动态菜单（后缀 / 位置 / 按键向导）
+### 4. 条件动态菜单（后缀 / 位置 / 按键向导）
 通过向导直观配置 Nilesoft Shell 动态规则，支持按右键目标位置、文件扩展名（压缩包/图片/脚本/文档）与修饰键（Shift/Ctrl/Alt）及管理员权限按需弹出。
 
 ![RightClick Studio 条件动态菜单规则向导界面](assets/03-dynamic.png)
 
-### 4. 外观与实时右键菜单预览（预设 / 取色器）
-内置 **14 套社区与系统预设主题**（含 Win11 毛玻璃、暗黑圆角、亚克力、浅色云母，以及 **Catppuccin 4 风味、Tokyo Night、Nord、Dracula、Gruvbox Dark、Rosé Pine、One Dark** 4 色色板卡片），支持透明度、圆角、边距、行距与 6 组颜色拾取器，右侧常驻模拟**主菜单 + 二级浮动子菜单**的实时渲染效果。
+### 5. 外观与实时右键菜单预览（14 套主题预设 / 取色器）
+内置 **14 套主题预设**（含 Win11 毛玻璃、暗黑圆角、亚克力、浅色云母，以及 **Catppuccin 4 风味、Tokyo Night、Nord、Dracula、Gruvbox Dark、Rosé Pine、One Dark** 4 色色板卡片），支持透明度、圆角、边距、行距与 6 组颜色拾取器，右侧常驻模拟**主菜单 + 二级浮动子菜单**的实时渲染效果。
 
 ![RightClick Studio 外观主题与实时右键菜单效果预览界面](assets/04-theme-preview.png)
 
@@ -148,7 +153,7 @@ RightClickStudio/
 
 ### 和 ContextMenuManager / ShellExView 有什么区别？
 - **ContextMenuManager / ShellExView** 专注于系统底层注册表扩展开关；
-- **RightClick Studio** 在保留底层无损注册表管理的基础上，额外集成了 **Nilesoft Shell 全功能图形界面**：支持 Win11 亚克力/云母及 Catppuccin 等 14 套社区主题实时预览、按文字屏蔽顽固菜单（如 WPS/云文档插件）、按文件后缀/Shift 键触发的条件动态菜单，且仅一个约 `253 KB` 的原生单文件 EXE。
+- **RightClick Studio** 在保留底层无损注册表管理的基础上，额外集成了 **Nilesoft Shell 全功能图形界面**：支持 Win11 亚克力/云母及 Catppuccin 等 14 套社区主题实时预览、按文字屏蔽顽固菜单（如 WPS/云文档插件）、按文件后缀/Shift 键触发的条件动态菜单，且仅一个约 `256 KB` 的原生单文件 EXE。
 
 ### 修改安全吗？如何恢复默认或卸载？
 - **无损机制**：禁用系统扩展仅写入 `Shell Extensions\Blocked` 或 `LegacyDisable`，不删除软件原有注册表结构；
