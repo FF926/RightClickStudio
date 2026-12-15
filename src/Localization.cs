@@ -321,7 +321,7 @@ namespace RightClickStudio
             R("dyn.admin_suffix", " (管理员)", " (Admin)", " (系統管理員)", " (管理者)");
 
             // Theme & Preview Page
-            R("theme.presets", "一键预设皮肤:", "One-Click Presets:", "一鍵預設外觀:", "プリセットテーマ:");
+            R("theme.presets", "社区与系统主题预设", "Ready Themes (Community & System)", "社群與系統主題預設", "テーマプリセット（コミュニティ・標準）");
             R("preset.win11", "Win11 原生毛玻璃", "Win11 Acrylic", "Win11 原生毛玻璃", "Win11 アクリル");
             R("preset.darkround", "极简暗黑圆角", "Dark Rounded", "極簡暗黑圓角", "ダーク角丸");
             R("preset.acrylic", "高透亚克力", "Crystal Acrylic", "高透亞克力", "高透過アクリル");
@@ -360,9 +360,14 @@ namespace RightClickStudio
 
             R("theme.preview_title", "实时右键菜单效果预览", "Live Context Menu Preview", "即時右鍵選單效果預覽", "リアルタイムプレビュー");
             R("prev.open", "打开 (O)", "Open (O)", "開啟 (O)", "開く (O)");
+            R("prev.view", "查看 (V)", "View (V)", "檢視 (V)", "表示 (V)");
             R("prev.copy", "复制完整路径", "Copy Full Path", "複製完整路徑", "フルパスをコピー");
             R("prev.pwsh", "在 PowerShell 中打开", "Open in PowerShell", "在 PowerShell 中開啟", "PowerShell で開く");
             R("prev.props", "属性 (R)", "Properties (R)", "內容 (R)", "プロパティ (R)");
+            R("prev.sub_large", "大图标", "Large icons", "大圖示", "大アイコン");
+            R("prev.sub_medium", "中等图标", "Medium icons", "中圖示", "中アイコン");
+            R("prev.sub_small", "小图标", "Small icons", "小圖示", "小アイコン");
+            R("prev.sub_auto", "自动排列图标", "Auto arrange", "自動排列圖示", "アイコンの自動整列");
             R("theme.preview_note", "注: 实时模拟圆角/透明度/配色/边距/阴影效果", "Note: Live simulation of radius, opacity, colors, padding & shadow", "註: 即時模擬圓角/透明度/配色/邊距/陰影效果", "注: 角丸・透過度・配色・余白・影をリアルタイム表示");
 
             // Bottom Bar

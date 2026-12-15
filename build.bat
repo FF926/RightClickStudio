@@ -22,6 +22,7 @@ if not exist "%~dp0dist" mkdir "%~dp0dist"
     /r:"System.Web.Extensions.dll" ^
     "%~dp0src\Models.cs" ^
     "%~dp0src\Localization.cs" ^
+    "%~dp0src\ThemePresets.cs" ^
     "%~dp0src\RegistryScanner.cs" ^
     "%~dp0src\NilesoftEngine.cs" ^
     "%~dp0src\Dialogs.cs" ^

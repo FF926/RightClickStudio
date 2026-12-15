@@ -10,7 +10,7 @@
 
 > **Windows 10/11 右鍵選單管理工具 · 右鍵選單清理 · Nilesoft Shell 圖形介面 (GUI) · 亞克力 / 雲母主題美化**
 
-一個純原生 **C# (.NET Framework 4.8 WPF)** 編寫的輕量級單檔綠色工具（約 `224 KB`）：
+一個純原生 **C# (.NET Framework 4.8 WPF)** 編寫的輕量級單檔綠色工具（約 `253 KB`）：
 - **支援四種介面語言**：內建 **简体中文 / English / 繁體中文 / 日本語**，首次啟動自動依 Windows 系統語系切換，亦可於頂欄即時切換；
 - **零執行期依賴**：無需安裝 .NET SDK / Python / WebView2，Windows 10/11 開箱即用；
 - **零背景常駐**：按需開啟、設定完成即可關閉，無任何背景常駐程序；
@@ -35,8 +35,8 @@
 
 ![RightClick Studio 條件動態選單規則精靈介面](assets/03-dynamic.png)
 
-### 4. 外觀與即時右鍵選單預覽（預設皮膚 / 取色器）
-內建 Win11 原生毛玻璃、極簡暗黑圓角、高透亞克力、柔和淺色雲母 4 套預設皮膚，支援透明度、圓角、邊距、行距與 6 組取色器，右側即時模擬右鍵選單效果。
+### 4. 外觀與即時右鍵選單預覽（14 套主題色板 / 取色器）
+內建 **14 套社群與系統預設主題**（含 Win11 毛玻璃、暗黑圓角、亞克力、淺色雲母，以及 **Catppuccin 4 風味、Tokyo Night、Nord、Dracula、Gruvbox Dark、Rosé Pine、One Dark** 4 色色板卡片），支援透明度、圓角、邊距、行距與 6 組取色器，右側常駐模擬**主選單 + 二級浮動子選單**即時效果。
 
 ![RightClick Studio 外觀主題與即時右鍵選單效果預覽介面](assets/04-theme-preview.png)
 
@@ -102,7 +102,7 @@ build.bat
 **可以。** 左側「檔案 / 資料夾 / 目錄 / 桌面 / 新增選單 / 傳送到 / 開啟方式 / Win+X」等 14 個 Windows 原生分類皆直接基於 Windows 登錄檔與系統目錄運作，未安裝 Nilesoft Shell 也能完整管理右鍵擴充。
 
 ### 與 ContextMenuManager / ShellExView 有何不同？
-**ContextMenuManager / ShellExView** 專注於系統底層登錄檔開關；**RightClick Studio** 在保留底層無損管理的同時，進一步提供 **Nilesoft Shell 全功能視覺化介面**（即時主題預覽、依文字隱藏選單、條件動態規則精靈），且僅需一個約 `224 KB` 的單檔執行檔。
+**ContextMenuManager / ShellExView** 專注於系統底層登錄檔開關；**RightClick Studio** 在保留底層無損管理的同時，進一步提供 **Nilesoft Shell 全功能視覺化介面**（14 套社群與系統主題、二級子選單即時預覽、依文字隱藏選單、條件動態規則精靈），且僅需一個約 `253 KB` 的單檔執行檔。
 
 ### 修改安全嗎？如何還原或移除？
 - **無損開關**：停用擴充僅寫入 `Shell Extensions\Blocked` 或 `LegacyDisable`，不刪除軟體原有登錄檔機碼；

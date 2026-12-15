@@ -10,7 +10,7 @@
 
 > **Windows 10/11 右键菜单管理工具 · 右键菜单清理 · Nilesoft Shell 图形界面 (GUI) · 亚克力 / 云母主题美化**
 
-一个纯原生 **C# (.NET Framework 4.8 WPF)** 编写的轻量级绿色单文件工具（约 `224 KB`），无需安装任何运行库，一站式解决 Windows 右键菜单臃肿、第三方扩展难禁用、Nilesoft Shell 配置文件难手写的问题：
+一个纯原生 **C# (.NET Framework 4.8 WPF)** 编写的轻量级绿色单文件工具（约 `253 KB`），无需安装任何运行库，一站式解决 Windows 右键菜单臃肿、第三方扩展难禁用、Nilesoft Shell 配置文件难手写的问题：
 - **4 种界面语言**：支持 **简体中文 / English / 繁體中文 / 日本語**，首次启动自动匹配系统语言，顶部可随时一键切换；
 - **零运行环境依赖**：Win10 / Win11 开箱即用，不需要安装 Python、Node.js 或 .NET SDK；
 - **零后台常驻进程**：按需打开修改，点击「关闭」即彻底退出，不占任何后台内存；
@@ -36,7 +36,7 @@
 ![RightClick Studio 条件动态菜单规则向导界面](assets/03-dynamic.png)
 
 ### 4. 外观与实时右键菜单预览（预设 / 取色器）
-内置 Win11 原生毛玻璃、极简暗黑圆角、高透亚克力、柔和浅色云母 4 套预设皮肤，支持透明度、圆角、边距、行距与 6 组颜色拾取器，右侧实时模拟右键菜单效果。
+内置 **14 套社区与系统预设主题**（含 Win11 毛玻璃、暗黑圆角、亚克力、浅色云母，以及 **Catppuccin 4 风味、Tokyo Night、Nord、Dracula、Gruvbox Dark、Rosé Pine、One Dark** 4 色色板卡片），支持透明度、圆角、边距、行距与 6 组颜色拾取器，右侧常驻模拟**主菜单 + 二级浮动子菜单**的实时渲染效果。
 
 ![RightClick Studio 外观主题与实时右键菜单效果预览界面](assets/04-theme-preview.png)
 
@@ -98,9 +98,9 @@ winget install --id Nilesoft.Shell --exact
 - **提权运行**：勾选即附加 `admin=true`
 
 ### 4. 外观与预览（实时所见即所得）
-- **4 套一键预设皮肤**：`Win11 原生毛玻璃`、`极简暗黑圆角`、`高透亚克力`、`柔和浅色云母`。
+- **14 套一键预设主题（含 4 色色板卡片）**：包含 `Win11 原生毛玻璃`、`极简暗黑圆角`、`高透亚克力`、`柔和浅色云母`，以及 `Catppuccin (Mocha / Macchiato / Frappé / Latte)`、`Tokyo Night`、`Nord`、`Dracula`、`Gruvbox Dark`、`Rosé Pine`、`One Dark`。
 - **精细参数与取色器**：材质（Acrylic / Mica / 透明 / 纯色）、透明度滑块、外框与悬停圆角、外框边距、条目行距、弹出延迟、阴影与图标开关、字体名称/大小，以及 6 个点击取色器。
-- **实时右键菜单预览**：右侧模拟桌面背景实时呈现菜单圆角、透明度、配色、分割线与投影效果。
+- **常驻一级 + 二级子菜单实时预览**：右侧固定模拟桌面渐变背景，同步呈现主菜单与展开的二级子菜单圆角、透明度、配色、分割线与投影效果。
 
 ---
 
@@ -131,6 +131,7 @@ RightClickStudio/
 └── src/
     ├── Models.cs             # 配置与数据结构定义
     ├── Localization.cs       # 多语言本地化字典 (zh-CN / en / zh-TW / ja)
+    ├── ThemePresets.cs       # 14 套社区与系统主题预设及 4 色色板定义
     ├── RegistryScanner.cs    # Windows 注册表与资源字符串扫描器
     ├── NilesoftEngine.cs     # JSON 持久化、.nss 编译器与提权执行引擎
     ├── Dialogs.cs            # 新建菜单、关键词与动态规则向导弹窗
@@ -147,7 +148,7 @@ RightClickStudio/
 
 ### 和 ContextMenuManager / ShellExView 有什么区别？
 - **ContextMenuManager / ShellExView** 专注于系统底层注册表扩展开关；
-- **RightClick Studio** 在保留底层无损注册表管理的基础上，额外集成了 **Nilesoft Shell 全功能图形界面**：支持 Win11 亚克力/云母主题实时预览、按文字屏蔽顽固菜单（如 WPS/云文档插件）、按文件后缀/Shift 键触发的条件动态菜单，且仅一个约 `224 KB` 的原生单文件 EXE。
+- **RightClick Studio** 在保留底层无损注册表管理的基础上，额外集成了 **Nilesoft Shell 全功能图形界面**：支持 Win11 亚克力/云母及 Catppuccin 等 14 套社区主题实时预览、按文字屏蔽顽固菜单（如 WPS/云文档插件）、按文件后缀/Shift 键触发的条件动态菜单，且仅一个约 `253 KB` 的原生单文件 EXE。
 
 ### 修改安全吗？如何恢复默认或卸载？
 - **无损机制**：禁用系统扩展仅写入 `Shell Extensions\Blocked` 或 `LegacyDisable`，不删除软件原有注册表结构；

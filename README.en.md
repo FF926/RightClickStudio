@@ -10,7 +10,7 @@
 
 > **Windows 10/11 Context Menu Manager · Right-Click Menu Cleaner & Editor · Nilesoft Shell GUI Configurator · Acrylic / Mica Theme Studio**
 
-A portable, single-file native **C# (.NET Framework 4.8 WPF)** utility (~`224 KB`) that cleans Windows right-click bloatware, manages Shell extensions losslessly, and acts as a full-featured visual GUI for Nilesoft Shell:
+A portable, single-file native **C# (.NET Framework 4.8 WPF)** utility (~`253 KB`) that cleans Windows right-click bloatware, manages Shell extensions losslessly, and acts as a full-featured visual GUI for Nilesoft Shell:
 - **Multi-language UI**: Supports **English, Simplified Chinese, Traditional Chinese, and Japanese**, automatically matching your Windows UI language on first launch with an instant top-bar switcher.
 - **Zero runtime / SDK prerequisites**: Runs directly on Windows 10/11; compiles from source using the built-in `csc.exe` without installing Visual Studio or .NET SDK.
 - **Zero background footprint**: Opens on demand and exits cleanly with zero resident background services or tray processes.
@@ -35,8 +35,8 @@ Visually build Nilesoft Shell rules triggered by click target (File, Folder, Bac
 
 ![RightClick Studio Conditional Dynamic Context Menu Rules Wizard](assets/03-dynamic.png)
 
-### 4. Theme Studio & Live Context Menu Preview (Presets / Color Pickers)
-Switch between 4 built-in presets (`Win11 Acrylic`, `Dark Rounded`, `Crystal Acrylic`, `Soft Light Mica`) or fine-tune backdrop effect, opacity, radius, padding, typography, and 6 color pickers with a real-time preview card.
+### 4. Theme Studio & Live 2-Level Context Menu Preview (Swatch Presets / Color Pickers)
+Choose from **14 ready themes with 4-color swatch cards** (*Win11 Acrylic*, *Dark Rounded*, *Crystal Acrylic*, *Soft Light Mica*, **Catppuccin Mocha/Macchiato/Frappé/Latte**, **Tokyo Night**, **Nord**, **Dracula**, **Gruvbox Dark**, **Rosé Pine**, and **One Dark**) or fine-tune backdrop, opacity, radius, padding, typography, and 6 color pickers with a sticky **primary + 2nd-level submenu live preview**.
 
 ![RightClick Studio Theme Studio and Live Context Menu Preview](assets/04-theme-preview.png)
 
@@ -97,10 +97,10 @@ Combine target conditions visually:
 - **Modifier Key**: Normal / `Shift` / `Ctrl` / `Alt`
 - **Elevation**: Optional `admin=true`
 
-### 4. Theme & Live Preview
-- **4 One-Click Presets**: `Win11 Acrylic`, `Dark Rounded`, `Crystal Acrylic`, `Soft Light Mica`.
+### 4. Theme & Live 2-Level Preview
+- **14 Swatch Theme Presets**: `Win11 Acrylic`, `Dark Rounded`, `Crystal Acrylic`, `Soft Light Mica`, `Catppuccin (Mocha / Macchiato / Frappé / Latte)`, `Tokyo Night`, `Nord`, `Dracula`, `Gruvbox Dark`, `Rosé Pine`, and `One Dark`.
 - **Fine Controls**: Backdrop effect (`Solid` / `Transparent` / `Acrylic` / `Mica`), opacity, frame & hover radius, frame/item padding, popup delay, shadow & icon toggles, font family/size, and 6 interactive color pickers.
-- **Live Preview**: Real-time simulated context menu reflecting every parameter change.
+- **Sticky 2-Level Submenu Preview**: Real-time simulated primary menu + floating submenu reflecting every parameter change.
 
 ---
 
@@ -134,6 +134,7 @@ RightClickStudio/
 └── src/
     ├── Models.cs             # Config & data models
     ├── Localization.cs       # Multi-language dictionary (zh-CN / en / zh-TW / ja)
+    ├── ThemePresets.cs       # 14 community & system theme presets with swatches
     ├── RegistryScanner.cs    # Windows Registry & MUI string scanner
     ├── NilesoftEngine.cs     # JSON persistence, .nss compiler & elevated runner
     ├── Dialogs.cs            # Add-item, keyword & dynamic rule wizard dialogs
@@ -149,7 +150,7 @@ RightClickStudio/
 **Yes.** All 14 native Windows Registry categories (`Files`, `Folders`, `Directory`, `Desktop`, `ShellNew`, `SendTo`, `OpenWith`, `Win+X`, etc.) work completely standalone without Nilesoft Shell.
 
 ### How is this different from ContextMenuManager or ShellExView?
-Tools like **ContextMenuManager** and **ShellExView** focus strictly on registry extension toggling. **RightClick Studio** provides lossless Windows Registry cleanup **plus** a full visual GUI for **Nilesoft Shell**—covering Win11 Acrylic/Mica theme editing with live preview, label-based item hiding, and conditional dynamic rules—in one ~`224 KB` single-file executable.
+Tools like **ContextMenuManager** and **ShellExView** focus strictly on registry extension toggling. **RightClick Studio** provides lossless Windows Registry cleanup **plus** a full visual GUI for **Nilesoft Shell**—covering 14 community/system themes (including Catppuccin, Tokyo Night, Nord, Dracula) with 2-level live preview, label-based item hiding, and conditional dynamic rules—in one ~`253 KB` single-file executable.
 
 ### Is it safe, reversible, and easy to uninstall?
 - **Lossless registry toggles**: Disabled items use standard Windows `Shell Extensions\Blocked` and `LegacyDisable` flags instead of deleting third-party registry keys.

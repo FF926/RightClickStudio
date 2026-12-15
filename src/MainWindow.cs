@@ -57,11 +57,17 @@ namespace RightClickStudio
         private readonly Button _btnPickTextNormal, _btnResetTextNormal, _btnPickTextSelect, _btnResetTextSelect;
         private readonly Button _btnPickBackSelect, _btnResetBackSelect, _btnPickSepColor, _btnResetSepColor;
 
+        private readonly WrapPanel _panelThemePresets;
         private readonly Border _previewMenuBorder, _previewHoverRow, _previewSep;
-        private readonly Border _previewRow1, _previewRow3, _previewRow4;
-        private readonly DropShadowEffect _previewShadow;
-        private readonly TextBlock _previewIcon1, _previewIcon2, _previewIcon3, _previewIcon4;
-        private readonly TextBlock _previewTxt1, _previewTxt2, _previewTxt3, _previewTxt4;
+        private readonly Border _previewRow1, _previewRow3, _previewRow4, _previewRow5;
+        private readonly DropShadowEffect _previewShadow, _previewSubShadow;
+        private readonly TextBlock _previewIcon1, _previewIcon2, _previewIcon3, _previewIcon4, _previewIcon5;
+        private readonly TextBlock _previewTxt1, _previewTxt2, _previewTxt3, _previewTxt4, _previewTxt5, _previewArrow2;
+        private readonly Border _previewSubMenuBorder, _previewSubHoverRow, _previewSubSep;
+        private readonly Border _previewSubRow1, _previewSubRow3, _previewSubRow4;
+        private readonly TextBlock _previewSubIcon1, _previewSubIcon2, _previewSubIcon3, _previewSubIcon4;
+        private readonly TextBlock _previewSubTxt1, _previewSubTxt2, _previewSubTxt3, _previewSubTxt4;
+        private string _activePresetId = "";
 
         private readonly Button _btnOpenDir, _btnRestoreBackup, _btnSave, _btnClose;
         private readonly CheckBox _chkRestartExplorer;
@@ -170,6 +176,7 @@ namespace RightClickStudio
             _btnPickSepColor = (Button)_window.FindName("BtnPickSepColor");
             _btnResetSepColor = (Button)_window.FindName("BtnResetSepColor");
 
+            _panelThemePresets = (WrapPanel)_window.FindName("PanelThemePresets");
             _previewMenuBorder = (Border)_window.FindName("PreviewMenuBorder");
             _previewShadow = (DropShadowEffect)_window.FindName("PreviewShadow");
             _previewHoverRow = (Border)_window.FindName("PreviewHoverRow");
@@ -177,14 +184,34 @@ namespace RightClickStudio
             _previewRow1 = (Border)_window.FindName("PreviewRow1");
             _previewRow3 = (Border)_window.FindName("PreviewRow3");
             _previewRow4 = (Border)_window.FindName("PreviewRow4");
+            _previewRow5 = (Border)_window.FindName("PreviewRow5");
             _previewIcon1 = (TextBlock)_window.FindName("PreviewIcon1");
             _previewIcon2 = (TextBlock)_window.FindName("PreviewIcon2");
             _previewIcon3 = (TextBlock)_window.FindName("PreviewIcon3");
             _previewIcon4 = (TextBlock)_window.FindName("PreviewIcon4");
+            _previewIcon5 = (TextBlock)_window.FindName("PreviewIcon5");
             _previewTxt1 = (TextBlock)_window.FindName("PreviewTxt1");
             _previewTxt2 = (TextBlock)_window.FindName("PreviewTxt2");
             _previewTxt3 = (TextBlock)_window.FindName("PreviewTxt3");
             _previewTxt4 = (TextBlock)_window.FindName("PreviewTxt4");
+            _previewTxt5 = (TextBlock)_window.FindName("PreviewTxt5");
+            _previewArrow2 = (TextBlock)_window.FindName("PreviewArrow2");
+
+            _previewSubMenuBorder = (Border)_window.FindName("PreviewSubMenuBorder");
+            _previewSubShadow = (DropShadowEffect)_window.FindName("PreviewSubShadow");
+            _previewSubHoverRow = (Border)_window.FindName("PreviewSubHoverRow");
+            _previewSubSep = (Border)_window.FindName("PreviewSubSep");
+            _previewSubRow1 = (Border)_window.FindName("PreviewSubRow1");
+            _previewSubRow3 = (Border)_window.FindName("PreviewSubRow3");
+            _previewSubRow4 = (Border)_window.FindName("PreviewSubRow4");
+            _previewSubIcon1 = (TextBlock)_window.FindName("PreviewSubIcon1");
+            _previewSubIcon2 = (TextBlock)_window.FindName("PreviewSubIcon2");
+            _previewSubIcon3 = (TextBlock)_window.FindName("PreviewSubIcon3");
+            _previewSubIcon4 = (TextBlock)_window.FindName("PreviewSubIcon4");
+            _previewSubTxt1 = (TextBlock)_window.FindName("PreviewSubTxt1");
+            _previewSubTxt2 = (TextBlock)_window.FindName("PreviewSubTxt2");
+            _previewSubTxt3 = (TextBlock)_window.FindName("PreviewSubTxt3");
+            _previewSubTxt4 = (TextBlock)_window.FindName("PreviewSubTxt4");
 
             _btnOpenDir = (Button)_window.FindName("BtnOpenDir");
             _btnRestoreBackup = (Button)_window.FindName("BtnRestoreBackup");
@@ -224,6 +251,8 @@ namespace RightClickStudio
                 LoadCategory(cat);
                 sb.AppendLine(string.Format("Category [{0}] rows => {1}", cat.Label, _panelItems.Children.Count));
             }
+            ApplyThemePreset("catppuccin_mocha");
+            sb.AppendLine("Presets count: " + _panelThemePresets.Children.Count + ", Catppuccin SubHover: " + ((SolidColorBrush)_previewSubHoverRow.Background).Color.ToString());
             ApplyThemePreset("darkround");
             sb.AppendLine("Preset darkround HoverRow: " + ((SolidColorBrush)_previewHoverRow.Background).Color.ToString());
             NilesoftFullState st = BuildStateFromUI();
@@ -296,7 +325,7 @@ namespace RightClickStudio
             SaveVisualPng(root, Path.Combine(outDir, "03-dynamic.png"));
 
             SwitchMainView("theme");
-            UpdateThemePreview();
+            ApplyThemePreset("catppuccin_mocha");
             DoEvents(_window.Dispatcher);
             SaveVisualPng(root, Path.Combine(outDir, "04-theme-preview.png"));
 
@@ -365,11 +394,6 @@ namespace RightClickStudio
                     }
                 }
             };
-
-            ((Button)_window.FindName("BtnPresetWin11")).Click += (s, e) => { ApplyThemePreset("win11"); };
-            ((Button)_window.FindName("BtnPresetDarkRound")).Click += (s, e) => { ApplyThemePreset("darkround"); };
-            ((Button)_window.FindName("BtnPresetAcrylic")).Click += (s, e) => { ApplyThemePreset("acrylic"); };
-            ((Button)_window.FindName("BtnPresetLightMica")).Click += (s, e) => { ApplyThemePreset("lightmica"); };
 
             BindColorPicker(_btnPickBgColor, _btnResetBgColor, _txtBgColor);
             BindColorPicker(_btnPickBorderColor, _btnResetBorderColor, _txtBorderColor);
@@ -516,10 +540,7 @@ namespace RightClickStudio
             _btnAddDyn.Content = I18n.T("dyn.btn_add");
 
             SetTb("TxtPresetsLabel", "theme.presets");
-            SetBtn("BtnPresetWin11", "preset.win11");
-            SetBtn("BtnPresetDarkRound", "preset.darkround");
-            SetBtn("BtnPresetAcrylic", "preset.acrylic");
-            SetBtn("BtnPresetLightMica", "preset.lightmica");
+            RenderThemePresetCards();
 
             SetTb("TxtThemeMatTitle", "theme.mat_title");
             SetTb("TxtDarkModeLabel", "theme.dark_mode");
@@ -554,9 +575,14 @@ namespace RightClickStudio
 
             SetTb("TxtPreviewTitle", "theme.preview_title");
             _previewTxt1.Text = I18n.T("prev.open");
-            _previewTxt2.Text = I18n.T("prev.copy");
-            _previewTxt3.Text = I18n.T("prev.pwsh");
-            _previewTxt4.Text = I18n.T("prev.props");
+            _previewTxt2.Text = I18n.T("prev.view");
+            _previewTxt3.Text = I18n.T("prev.copy");
+            _previewTxt4.Text = I18n.T("prev.pwsh");
+            _previewTxt5.Text = I18n.T("prev.props");
+            _previewSubTxt1.Text = I18n.T("prev.sub_large");
+            _previewSubTxt2.Text = I18n.T("prev.sub_medium");
+            _previewSubTxt3.Text = I18n.T("prev.sub_small");
+            _previewSubTxt4.Text = I18n.T("prev.sub_auto");
             SetTb("TxtPreviewNote", "theme.preview_note");
 
             _btnOpenDir.Content = I18n.T("btn.open_dir");
@@ -584,12 +610,18 @@ namespace RightClickStudio
             _viewDynamic.Visibility = (viewName == "dynamic") ? Visibility.Visible : Visibility.Collapsed;
             _viewTheme.Visibility   = (viewName == "theme")   ? Visibility.Visible : Visibility.Collapsed;
 
-            Brush active = (Brush)new BrushConverter().ConvertFromString("#2D6CDF");
-            Brush idle   = (Brush)new BrushConverter().ConvertFromString("#32323D");
+            Brush active = (Brush)new BrushConverter().ConvertFromString("#4F7DF3");
+            Brush idle   = (Brush)new BrushConverter().ConvertFromString("#232634");
+            Brush activeBd = (Brush)new BrushConverter().ConvertFromString("#628DF6");
+            Brush idleBd   = (Brush)new BrushConverter().ConvertFromString("#2F3446");
             _btnNavContext.Background = (viewName == "context") ? active : idle;
             _btnNavToolbox.Background = (viewName == "toolbox") ? active : idle;
             _btnNavDynamic.Background = (viewName == "dynamic") ? active : idle;
             _btnNavTheme.Background   = (viewName == "theme")   ? active : idle;
+            _btnNavContext.BorderBrush = (viewName == "context") ? activeBd : idleBd;
+            _btnNavToolbox.BorderBrush = (viewName == "toolbox") ? activeBd : idleBd;
+            _btnNavDynamic.BorderBrush = (viewName == "dynamic") ? activeBd : idleBd;
+            _btnNavTheme.BorderBrush   = (viewName == "theme")   ? activeBd : idleBd;
         }
 
         private static Color TryParseColor(string hex, Color fallback)
@@ -639,16 +671,27 @@ namespace RightClickStudio
 
             Color bgCol = TryParseColor(_txtBgColor.Text, defBg);
             bgCol.A = alpha;
-            _previewMenuBorder.Background = new SolidColorBrush(bgCol);
-            _previewMenuBorder.BorderBrush = new SolidColorBrush(TryParseColor(_txtBorderColor.Text, defBd));
-            _previewMenuBorder.CornerRadius = new CornerRadius((int)_sldBorderRadius.Value * 4);
+            SolidColorBrush bgBrush = new SolidColorBrush(bgCol);
+            SolidColorBrush bdBrush = new SolidColorBrush(TryParseColor(_txtBorderColor.Text, defBd));
+            CornerRadius frameRadius = new CornerRadius((int)_sldBorderRadius.Value * 4);
+
+            _previewMenuBorder.Background = bgBrush;
+            _previewMenuBorder.BorderBrush = bdBrush;
+            _previewMenuBorder.CornerRadius = frameRadius;
+            _previewSubMenuBorder.Background = bgBrush;
+            _previewSubMenuBorder.BorderBrush = bdBrush;
+            _previewSubMenuBorder.CornerRadius = frameRadius;
 
             int bpX = 10, bpY = 6, parsed;
             if (int.TryParse(_txtBorderPadX.Text, out parsed)) bpX = Math.Min(24, Math.Max(0, parsed));
             if (int.TryParse(_txtBorderPadY.Text, out parsed)) bpY = Math.Min(24, Math.Max(0, parsed));
-            _previewMenuBorder.Padding = new Thickness(bpX, bpY, bpX, bpY);
+            Thickness framePad = new Thickness(bpX, bpY, bpX, bpY);
+            _previewMenuBorder.Padding = framePad;
+            _previewSubMenuBorder.Padding = framePad;
 
-            _previewHoverRow.CornerRadius = new CornerRadius((int)_sldItemRadius.Value * 3);
+            CornerRadius itemRadius = new CornerRadius((int)_sldItemRadius.Value * 3);
+            _previewHoverRow.CornerRadius = itemRadius;
+            _previewSubHoverRow.CornerRadius = itemRadius;
             int ipX = 8, ipY = 5;
             if (int.TryParse(_txtItemPadX.Text, out parsed)) ipX = Math.Min(24, Math.Max(0, parsed));
             if (int.TryParse(_txtItemPadY.Text, out parsed)) ipY = Math.Min(20, Math.Max(0, parsed));
@@ -657,30 +700,57 @@ namespace RightClickStudio
             _previewHoverRow.Padding = itemThick;
             _previewRow3.Padding = itemThick;
             _previewRow4.Padding = itemThick;
+            _previewRow5.Padding = itemThick;
+            _previewSubRow1.Padding = itemThick;
+            _previewSubHoverRow.Padding = itemThick;
+            _previewSubRow3.Padding = itemThick;
+            _previewSubRow4.Padding = itemThick;
 
             SolidColorBrush txtNormBrush = new SolidColorBrush(TryParseColor(_txtTextNormal.Text, defTxt));
+            SolidColorBrush txtSelBrush = new SolidColorBrush(TryParseColor(_txtTextSelect.Text, defSelTxt));
+            SolidColorBrush backSelBrush = new SolidColorBrush(TryParseColor(_txtBackSelect.Text, defSelBg));
+            SolidColorBrush sepBrush = new SolidColorBrush(TryParseColor(_txtSepColor.Text, defSep));
+
             _previewTxt1.Foreground = txtNormBrush;
             _previewTxt3.Foreground = txtNormBrush;
             _previewTxt4.Foreground = txtNormBrush;
-            _previewTxt2.Foreground = new SolidColorBrush(TryParseColor(_txtTextSelect.Text, defSelTxt));
-            _previewHoverRow.Background = new SolidColorBrush(TryParseColor(_txtBackSelect.Text, defSelBg));
-            _previewSep.Background = new SolidColorBrush(TryParseColor(_txtSepColor.Text, defSep));
+            _previewTxt5.Foreground = txtNormBrush;
+            _previewTxt2.Foreground = txtSelBrush;
+            _previewArrow2.Foreground = txtSelBrush;
+            _previewHoverRow.Background = backSelBrush;
+            _previewSep.Background = sepBrush;
 
-            _previewShadow.Opacity = (_chkShadow.IsChecked == true) ? 0.55 : 0.0;
+            _previewSubTxt1.Foreground = txtNormBrush;
+            _previewSubTxt3.Foreground = txtNormBrush;
+            _previewSubTxt4.Foreground = txtNormBrush;
+            _previewSubTxt2.Foreground = txtSelBrush;
+            _previewSubHoverRow.Background = backSelBrush;
+            _previewSubSep.Background = sepBrush;
+
+            double shOp = (_chkShadow.IsChecked == true) ? 0.55 : 0.0;
+            _previewShadow.Opacity = shOp;
+            _previewSubShadow.Opacity = shOp;
+
             Visibility icVis = (_chkImageEnabled.IsChecked == true) ? Visibility.Visible : Visibility.Collapsed;
-            _previewIcon1.Visibility = icVis;
-            _previewIcon2.Visibility = icVis;
-            _previewIcon3.Visibility = icVis;
-            _previewIcon4.Visibility = icVis;
+            TextBlock[] icons = new TextBlock[]
+            {
+                _previewIcon1, _previewIcon2, _previewIcon3, _previewIcon4, _previewIcon5,
+                _previewSubIcon1, _previewSubIcon2, _previewSubIcon3, _previewSubIcon4
+            };
+            foreach (TextBlock ic in icons) ic.Visibility = icVis;
 
-            int fSize = 13;
-            if (int.TryParse(_txtFontSize.Text, out parsed)) fSize = Math.Max(9, Math.Min(22, parsed));
+            int fSize = 12;
+            if (int.TryParse(_txtFontSize.Text, out parsed)) fSize = Math.Max(9, Math.Min(20, parsed));
             FontFamily ff = new FontFamily("Microsoft YaHei UI");
             if (!string.IsNullOrWhiteSpace(_txtFontName.Text))
             {
                 try { ff = new FontFamily(_txtFontName.Text.Trim()); } catch { }
             }
-            TextBlock[] txts = new TextBlock[] { _previewTxt1, _previewTxt2, _previewTxt3, _previewTxt4 };
+            TextBlock[] txts = new TextBlock[]
+            {
+                _previewTxt1, _previewTxt2, _previewTxt3, _previewTxt4, _previewTxt5, _previewArrow2,
+                _previewSubTxt1, _previewSubTxt2, _previewSubTxt3, _previewSubTxt4
+            };
             foreach (TextBlock t in txts) { t.FontSize = fSize; t.FontFamily = ff; }
 
             UpdateColorSwatch(_btnPickBgColor, _txtBgColor.Text);
@@ -703,44 +773,96 @@ namespace RightClickStudio
             }
         }
 
+        private void RenderThemePresetCards()
+        {
+            if (_panelThemePresets == null) return;
+            _panelThemePresets.Children.Clear();
+            BrushConverter bc = new BrushConverter();
+            foreach (ThemePresetDef p in ThemePresets.GetAll())
+            {
+                bool isSel = string.Equals(_activePresetId, p.Id, StringComparison.OrdinalIgnoreCase);
+                Button btn = new Button
+                {
+                    Width = 212,
+                    Margin = new Thickness(0, 0, 8, 8),
+                    Padding = new Thickness(10, 8, 10, 8),
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Background = (Brush)bc.ConvertFromString(isSel ? "#27293D" : "#222532"),
+                    BorderBrush = (Brush)bc.ConvertFromString(isSel ? "#8B5CF6" : "#32374A"),
+                    BorderThickness = new Thickness(isSel ? 1.5 : 1.0),
+                    Tag = p.Id
+                };
+
+                StackPanel sp = new StackPanel { Orientation = Orientation.Horizontal };
+                Border capsule = new Border
+                {
+                    CornerRadius = new CornerRadius(4),
+                    BorderBrush = (Brush)bc.ConvertFromString("#44FFFFFF"),
+                    BorderThickness = new Thickness(1),
+                    ClipToBounds = true,
+                    Margin = new Thickness(0, 0, 8, 0),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                StackPanel swStack = new StackPanel { Orientation = Orientation.Horizontal };
+                if (p.Swatches != null)
+                {
+                    for (int i = 0; i < p.Swatches.Length; i++)
+                    {
+                        swStack.Children.Add(new Border
+                        {
+                            Width = 8,
+                            Height = 16,
+                            Background = new SolidColorBrush(TryParseColor(p.Swatches[i], Colors.Gray))
+                        });
+                    }
+                }
+                capsule.Child = swStack;
+
+                string label = string.IsNullOrEmpty(p.NameKey) ? p.FallbackName : I18n.T(p.NameKey, p.FallbackName);
+                TextBlock tb = new TextBlock
+                {
+                    Text = label,
+                    FontSize = 12,
+                    Foreground = (Brush)bc.ConvertFromString(isSel ? "#FFFFFF" : "#DCE0EC"),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    MaxWidth = 152,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+
+                sp.Children.Add(capsule);
+                sp.Children.Add(tb);
+                btn.Content = sp;
+                string idCopy = p.Id;
+                btn.Click += (s, e) => { ApplyThemePreset(idCopy); };
+                _panelThemePresets.Children.Add(btn);
+            }
+        }
+
         public void ApplyThemePreset(string presetName)
         {
-            if (presetName == "win11")
-            {
-                SelectComboByTag(_cmbDark, "auto"); SelectComboByTag(_cmbEffect, "2");
-                _sldOpacity.Value = 82; _sldBorderRadius.Value = 2; _sldItemRadius.Value = 2;
-                _txtBorderPadX.Text = "10"; _txtBorderPadY.Text = "6"; _txtItemPadX.Text = "8"; _txtItemPadY.Text = "5";
-                _chkShadow.IsChecked = true;
-                _txtBgColor.Text = "auto"; _txtBorderColor.Text = "auto"; _txtTextNormal.Text = "auto";
-                _txtTextSelect.Text = "auto"; _txtBackSelect.Text = "auto"; _txtSepColor.Text = "auto";
-            }
-            else if (presetName == "darkround")
-            {
-                SelectComboByTag(_cmbDark, "true"); SelectComboByTag(_cmbEffect, "2");
-                _sldOpacity.Value = 88; _sldBorderRadius.Value = 3; _sldItemRadius.Value = 2;
-                _txtBorderPadX.Text = "10"; _txtBorderPadY.Text = "6"; _txtItemPadX.Text = "10"; _txtItemPadY.Text = "5";
-                _chkShadow.IsChecked = true;
-                _txtBgColor.Text = "#1B1D24"; _txtBorderColor.Text = "#383C4A"; _txtTextNormal.Text = "#E8EAF0";
-                _txtTextSelect.Text = "#FFFFFF"; _txtBackSelect.Text = "#2D6CDF"; _txtSepColor.Text = "#343846";
-            }
-            else if (presetName == "acrylic")
-            {
-                SelectComboByTag(_cmbDark, "auto"); SelectComboByTag(_cmbEffect, "2");
-                _sldOpacity.Value = 65; _sldBorderRadius.Value = 3; _sldItemRadius.Value = 2;
-                _txtBorderPadX.Text = "10"; _txtBorderPadY.Text = "6"; _txtItemPadX.Text = "8"; _txtItemPadY.Text = "5";
-                _chkShadow.IsChecked = true;
-                _txtBgColor.Text = "auto"; _txtBorderColor.Text = "auto"; _txtTextNormal.Text = "auto";
-                _txtTextSelect.Text = "auto"; _txtBackSelect.Text = "auto"; _txtSepColor.Text = "auto";
-            }
-            else if (presetName == "lightmica")
-            {
-                SelectComboByTag(_cmbDark, "false"); SelectComboByTag(_cmbEffect, "3");
-                _sldOpacity.Value = 88; _sldBorderRadius.Value = 2; _sldItemRadius.Value = 2;
-                _txtBorderPadX.Text = "10"; _txtBorderPadY.Text = "6"; _txtItemPadX.Text = "8"; _txtItemPadY.Text = "5";
-                _chkShadow.IsChecked = true;
-                _txtBgColor.Text = "#F6F7FA"; _txtBorderColor.Text = "#D6DAE2"; _txtTextNormal.Text = "#202228";
-                _txtTextSelect.Text = "#FFFFFF"; _txtBackSelect.Text = "#2D6CDF"; _txtSepColor.Text = "#E0E3EA";
-            }
+            ThemePresetDef p = ThemePresets.FindById(presetName);
+            if (p == null) return;
+            _isLoading = true;
+            SelectComboByTag(_cmbDark, p.Dark);
+            SelectComboByTag(_cmbEffect, p.Effect.ToString());
+            _sldOpacity.Value = p.Opacity;
+            _sldBorderRadius.Value = p.BorderRadius;
+            _sldItemRadius.Value = p.ItemRadius;
+            _txtBorderPadX.Text = p.BorderPadX.ToString();
+            _txtBorderPadY.Text = p.BorderPadY.ToString();
+            _txtItemPadX.Text = p.ItemPadX.ToString();
+            _txtItemPadY.Text = p.ItemPadY.ToString();
+            _chkShadow.IsChecked = p.Shadow;
+            _txtBgColor.Text = p.BgColor;
+            _txtBorderColor.Text = p.BorderColor;
+            _txtTextNormal.Text = p.TextNormal;
+            _txtTextSelect.Text = p.TextSelect;
+            _txtBackSelect.Text = p.BackSelect;
+            _txtSepColor.Text = p.SepColor;
+            _isLoading = false;
+
+            _activePresetId = p.Id;
+            RenderThemePresetCards();
             UpdateThemePreview();
             _nilesoftDirty = true;
             UpdateSaveBadge();
@@ -814,10 +936,12 @@ namespace RightClickStudio
         {
             BrushConverter bc = new BrushConverter();
             Border b = new Border();
-            b.Background = (Brush)bc.ConvertFromString("#2B2B34");
-            b.CornerRadius = new CornerRadius(6);
-            b.Padding = new Thickness(12, 8, 12, 8);
-            b.Margin = new Thickness(0, 0, 0, 6);
+            b.Background = (Brush)bc.ConvertFromString("#1D202B");
+            b.BorderBrush = (Brush)bc.ConvertFromString("#2B3040");
+            b.BorderThickness = new Thickness(1);
+            b.CornerRadius = new CornerRadius(8);
+            b.Padding = new Thickness(14, 9, 14, 9);
+            b.Margin = new Thickness(0, 0, 0, 7);
             b.ToolTip = tooltipText;
 
             Grid g = new Grid();
@@ -962,10 +1086,12 @@ namespace RightClickStudio
 
                     Border rowBorder = new Border
                     {
-                        Background = (Brush)bc.ConvertFromString("#2B2B34"),
-                        CornerRadius = new CornerRadius(6),
-                        Padding = new Thickness(12, 8, 12, 8),
-                        Margin = new Thickness(0, 0, 0, 6),
+                        Background = (Brush)bc.ConvertFromString("#1D202B"),
+                        BorderBrush = (Brush)bc.ConvertFromString("#2B3040"),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(8),
+                        Padding = new Thickness(14, 9, 14, 9),
+                        Margin = new Thickness(0, 0, 0, 7),
                         Tag = sd
                     };
 
@@ -1019,10 +1145,12 @@ namespace RightClickStudio
 
                     Border rowBorder = new Border
                     {
-                        Background = (Brush)bc.ConvertFromString("#2B2B34"),
-                        CornerRadius = new CornerRadius(6),
-                        Padding = new Thickness(12, 10, 12, 10),
-                        Margin = new Thickness(0, 0, 0, 6),
+                        Background = (Brush)bc.ConvertFromString("#1D202B"),
+                        BorderBrush = (Brush)bc.ConvertFromString("#2B3040"),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(8),
+                        Padding = new Thickness(14, 11, 14, 11),
+                        Margin = new Thickness(0, 0, 0, 7),
                         Tag = bm
                     };
 
@@ -1088,10 +1216,12 @@ namespace RightClickStudio
 
                 Border rowBorder = new Border
                 {
-                    Background = (Brush)bc.ConvertFromString("#2B2B34"),
-                    CornerRadius = new CornerRadius(6),
-                    Padding = new Thickness(12, 8, 12, 8),
-                    Margin = new Thickness(0, 0, 0, 6),
+                    Background = (Brush)bc.ConvertFromString("#1D202B"),
+                    BorderBrush = (Brush)bc.ConvertFromString("#2B3040"),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(8),
+                    Padding = new Thickness(14, 9, 14, 9),
+                    Margin = new Thickness(0, 0, 0, 7),
                     Tag = item
                 };
 
@@ -1419,40 +1549,83 @@ namespace RightClickStudio
             string xaml = @"
 <Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
-        Title='RightClick Studio — Windows 右键与 Nilesoft Shell 管理中心' Width='1080' Height='700' MinWidth='940' MinHeight='620'
+        Title='RightClick Studio — Windows 右键与 Nilesoft Shell 管理中心' Width='1200' Height='750' MinWidth='980' MinHeight='640'
         WindowStartupLocation='CenterScreen'
-        Background='#1E1E24' Foreground='#EAEAEA' FontFamily='Microsoft YaHei UI'>
+        Background='#14151B' Foreground='#EAECEF' FontFamily='Microsoft YaHei UI'>
     <Window.Resources>
         <Style TargetType='TextBlock'>
-            <Setter Property='Foreground' Value='#EAEAEA'/>
+            <Setter Property='Foreground' Value='#E6E8F0'/>
             <Setter Property='VerticalAlignment' Value='Center'/>
         </Style>
         <Style TargetType='TextBox'>
-            <Setter Property='Background' Value='#2B2B33'/>
+            <Setter Property='Background' Value='#222532'/>
             <Setter Property='Foreground' Value='#FFFFFF'/>
-            <Setter Property='BorderBrush' Value='#444452'/>
-            <Setter Property='Padding' Value='8,5'/>
+            <Setter Property='BorderBrush' Value='#32374A'/>
+            <Setter Property='BorderThickness' Value='1'/>
+            <Setter Property='Padding' Value='10,6'/>
+            <Setter Property='CaretBrush' Value='#FFFFFF'/>
+            <Setter Property='Template'>
+                <Setter.Value>
+                    <ControlTemplate TargetType='TextBox'>
+                        <Border x:Name='TbBd' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}' CornerRadius='6'>
+                            <ScrollViewer x:Name='PART_ContentHost' VerticalAlignment='Center' Margin='{TemplateBinding Padding}'/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property='IsKeyboardFocused' Value='True'>
+                                <Setter TargetName='TbBd' Property='BorderBrush' Value='#4F7DF3'/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType='ListBoxItem'>
+            <Setter Property='Foreground' Value='#C6CBD9'/>
+            <Setter Property='Margin' Value='4,2'/>
+            <Setter Property='Padding' Value='12,8'/>
+            <Setter Property='Cursor' Value='Hand'/>
+            <Setter Property='Template'>
+                <Setter.Value>
+                    <ControlTemplate TargetType='ListBoxItem'>
+                        <Border x:Name='LbiBd' Background='Transparent' CornerRadius='7' Padding='{TemplateBinding Padding}'>
+                            <ContentPresenter VerticalAlignment='Center'/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property='IsMouseOver' Value='True'>
+                                <Setter TargetName='LbiBd' Property='Background' Value='#232634'/>
+                                <Setter Property='Foreground' Value='#FFFFFF'/>
+                            </Trigger>
+                            <Trigger Property='IsSelected' Value='True'>
+                                <Setter TargetName='LbiBd' Property='Background' Value='#283552'/>
+                                <Setter Property='Foreground' Value='#FFFFFF'/>
+                                <Setter Property='FontWeight' Value='SemiBold'/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style TargetType='Button'>
-            <Setter Property='Background' Value='#32323D'/>
+            <Setter Property='Background' Value='#232634'/>
             <Setter Property='Foreground' Value='#FFFFFF'/>
-            <Setter Property='BorderBrush' Value='#4A4A5A'/>
+            <Setter Property='BorderBrush' Value='#2F3446'/>
             <Setter Property='BorderThickness' Value='1'/>
-            <Setter Property='Padding' Value='12,6'/>
+            <Setter Property='Padding' Value='13,7'/>
+            <Setter Property='HorizontalContentAlignment' Value='Center'/>
             <Setter Property='Cursor' Value='Hand'/>
             <Setter Property='Template'>
                 <Setter.Value>
                     <ControlTemplate TargetType='Button'>
-                        <Border x:Name='Bd' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}' CornerRadius='4' Padding='{TemplateBinding Padding}'>
-                            <ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/>
+                        <Border x:Name='Bd' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}' CornerRadius='7' Padding='{TemplateBinding Padding}'>
+                            <ContentPresenter HorizontalAlignment='{TemplateBinding HorizontalContentAlignment}' VerticalAlignment='Center'/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property='IsMouseOver' Value='True'>
-                                <Setter TargetName='Bd' Property='Opacity' Value='0.88'/>
+                                <Setter TargetName='Bd' Property='Opacity' Value='0.90'/>
                                 <Setter TargetName='Bd' Property='BorderBrush' Value='#6C8EF5'/>
                             </Trigger>
                             <Trigger Property='IsPressed' Value='True'>
-                                <Setter TargetName='Bd' Property='Opacity' Value='0.72'/>
+                                <Setter TargetName='Bd' Property='Opacity' Value='0.75'/>
                             </Trigger>
                             <Trigger Property='IsEnabled' Value='False'>
                                 <Setter TargetName='Bd' Property='Opacity' Value='0.4'/>
@@ -1467,12 +1640,12 @@ namespace RightClickStudio
             <Setter Property='Template'>
                 <Setter.Value>
                     <ControlTemplate TargetType='CheckBox'>
-                        <Border x:Name='Track' Width='44' Height='22' CornerRadius='11' Background='#555562' VerticalAlignment='Center'>
+                        <Border x:Name='Track' Width='44' Height='22' CornerRadius='11' Background='#434759' VerticalAlignment='Center'>
                             <Ellipse x:Name='Knob' Width='16' Height='16' Fill='#FFFFFF' HorizontalAlignment='Left' Margin='3,0,3,0'/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property='IsChecked' Value='True'>
-                                <Setter TargetName='Track' Property='Background' Value='#2D8CFF'/>
+                                <Setter TargetName='Track' Property='Background' Value='#4F7DF3'/>
                                 <Setter TargetName='Knob' Property='HorizontalAlignment' Value='Right'/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -1481,35 +1654,35 @@ namespace RightClickStudio
             </Setter>
         </Style>
         <Style x:Key='PlainCheck' TargetType='CheckBox'>
-            <Setter Property='Foreground' Value='#EAEAEA'/>
+            <Setter Property='Foreground' Value='#E6E8F0'/>
             <Setter Property='Margin' Value='0,6'/>
             <Setter Property='FontSize' Value='13'/>
         </Style>
     </Window.Resources>
 
-    <Grid Background='#1E1E24'>
+    <Grid Background='#14151B'>
         <Grid.RowDefinitions>
-            <RowDefinition Height='54'/>
+            <RowDefinition Height='58'/>
             <RowDefinition Height='*'/>
             <RowDefinition Height='28'/>
-            <RowDefinition Height='54'/>
+            <RowDefinition Height='58'/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row='0' Background='#25252E' BorderBrush='#353542' BorderThickness='0,0,0,1' Padding='14,0'>
+        <Border Grid.Row='0' Background='#1B1D26' BorderBrush='#2A2E3D' BorderThickness='0,0,0,1' Padding='16,0'>
             <Grid VerticalAlignment='Center'>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width='*'/>
                     <ColumnDefinition Width='Auto'/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column='0' Orientation='Horizontal' VerticalAlignment='Center'>
-                    <Button x:Name='BtnNavContext' Content='右键瘦身' Background='#2D6CDF' BorderBrush='#3B7DF2' FontWeight='SemiBold' Margin='0,0,8,0'/>
+                    <Button x:Name='BtnNavContext' Content='右键瘦身' Background='#4F7DF3' BorderBrush='#628DF6' FontWeight='SemiBold' Margin='0,0,8,0'/>
                     <Button x:Name='BtnNavToolbox' Content='快捷工具箱' Margin='0,0,8,0'/>
                     <Button x:Name='BtnNavDynamic' Content='条件动态菜单' Margin='0,0,8,0'/>
                     <Button x:Name='BtnNavTheme' Content='外观与预览' Margin='0,0,12,0'/>
                     <Button x:Name='BtnRefresh' Content='刷新' Margin='0,0,10,0'/>
-                    <TextBlock x:Name='TxtSubtitle' Text='纯原生 C# 单文件 · 按需打开，关闭后零后台进程' Foreground='#8E8E9E' FontSize='12' Margin='8,0,0,0'/>
+                    <TextBlock x:Name='TxtSubtitle' Text='纯原生 C# 单文件 · 按需打开，关闭后零后台进程' Foreground='#8B91A6' FontSize='12' Margin='8,0,0,0'/>
                 </StackPanel>
-                <ComboBox x:Name='CmbLang' Grid.Column='1' Width='105' VerticalAlignment='Center' ToolTip='Language / 语言 / 言語'>
+                <ComboBox x:Name='CmbLang' Grid.Column='1' Width='108' VerticalAlignment='Center' ToolTip='Language / 语言 / 言語'>
                     <ComboBoxItem Tag='zh-CN' Content='简体中文'/>
                     <ComboBoxItem Tag='en' Content='English'/>
                     <ComboBoxItem Tag='zh-TW' Content='繁體中文'/>
@@ -1520,32 +1693,34 @@ namespace RightClickStudio
 
         <Grid x:Name='ViewContext' Grid.Row='1'>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width='175'/>
+                <ColumnDefinition Width='204'/>
                 <ColumnDefinition Width='*'/>
             </Grid.ColumnDefinitions>
-            <Border Grid.Column='0' Background='#22222A' BorderBrush='#353542' BorderThickness='0,0,1,0'>
-                <ListBox x:Name='LstCategories' Background='Transparent' BorderThickness='0' Foreground='#EAEAEA' FontSize='13.5' Padding='4'/>
+            <Border Grid.Column='0' Background='#181A22' BorderBrush='#2A2E3D' BorderThickness='0,0,1,0'>
+                <ListBox x:Name='LstCategories' Background='Transparent' BorderThickness='0' Foreground='#E6E8F0' FontSize='13' Padding='4,6'/>
             </Border>
-            <Grid Grid.Column='1' Margin='12'>
+            <Grid Grid.Column='1' Margin='14'>
                 <Grid.RowDefinitions>
                     <RowDefinition Height='Auto'/>
                     <RowDefinition Height='*'/>
                 </Grid.RowDefinitions>
-                <Grid Grid.Row='0' Margin='0,0,0,10'>
+                <Grid Grid.Row='0' Margin='0,0,0,12'>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width='*'/>
                         <ColumnDefinition Width='Auto'/>
                     </Grid.ColumnDefinitions>
                     <TextBox x:Name='TxtSearch' Grid.Column='0' ToolTip='输入关键词筛选当前列表...'/>
-                    <Button x:Name='BtnNewItem' Grid.Column='1' Content='+ 新建菜单项' Margin='10,0,0,0' Background='#2F6B4E' BorderBrush='#3D8A65'/>
+                    <Button x:Name='BtnNewItem' Grid.Column='1' Content='+ 新建菜单项' Margin='10,0,0,0' Background='#225A43' BorderBrush='#2F7A5B'/>
                 </Grid>
-                <ScrollViewer Grid.Row='1' VerticalScrollBarVisibility='Auto' Background='#24242C' Padding='6'>
-                    <StackPanel x:Name='PanelItems'/>
-                </ScrollViewer>
+                <Border Grid.Row='1' Background='#181A22' BorderBrush='#272B38' BorderThickness='1' CornerRadius='10' Padding='8'>
+                    <ScrollViewer VerticalScrollBarVisibility='Auto'>
+                        <StackPanel x:Name='PanelItems'/>
+                    </ScrollViewer>
+                </Border>
             </Grid>
         </Grid>
 
-        <ScrollViewer x:Name='ViewToolbox' Grid.Row='1' Visibility='Collapsed' VerticalScrollBarVisibility='Auto' Padding='16'>
+        <ScrollViewer x:Name='ViewToolbox' Grid.Row='1' Visibility='Collapsed' VerticalScrollBarVisibility='Auto' Padding='18'>
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height='Auto'/>
@@ -1558,9 +1733,9 @@ namespace RightClickStudio
                     <ColumnDefinition Width='*'/>
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Row='0' Grid.Column='0' Background='#25252E' CornerRadius='8' Padding='16' BorderBrush='#353542' BorderThickness='1'>
+                <Border Grid.Row='0' Grid.Column='0' Background='#1C1E26' CornerRadius='10' Padding='18' BorderBrush='#2B2F3D' BorderThickness='1'>
                     <StackPanel>
-                        <TextBlock x:Name='TxtTbDevTitle' Text='开发与终端 (右键文件夹/空白处)' FontWeight='SemiBold' Foreground='#8CB4FF' FontSize='14' Margin='0,0,0,10'/>
+                        <TextBlock x:Name='TxtTbDevTitle' Text='开发与终端 (右键文件夹/空白处)' FontWeight='SemiBold' Foreground='#93B4FF' FontSize='14' Margin='0,0,0,10'/>
                         <StackPanel Orientation='Horizontal'>
                             <CheckBox x:Name='ChkQaPwsh' Style='{StaticResource PlainCheck}' Content='在此处打开 PowerShell 7'/>
                             <CheckBox x:Name='ChkQaPwshAdmin' Style='{StaticResource PlainCheck}' Content='以管理员运行' Margin='16,6,0,6' Foreground='#FFD480'/>
@@ -1571,9 +1746,9 @@ namespace RightClickStudio
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Row='0' Grid.Column='2' Background='#25252E' CornerRadius='8' Padding='16' BorderBrush='#353542' BorderThickness='1'>
+                <Border Grid.Row='0' Grid.Column='2' Background='#1C1E26' CornerRadius='10' Padding='18' BorderBrush='#2B2F3D' BorderThickness='1'>
                     <StackPanel>
-                        <TextBlock x:Name='TxtTbFileTitle' Text='文件处理 (右键文件/文件夹)' FontWeight='SemiBold' Foreground='#8CB4FF' FontSize='14' Margin='0,0,0,10'/>
+                        <TextBlock x:Name='TxtTbFileTitle' Text='文件处理 (右键文件/文件夹)' FontWeight='SemiBold' Foreground='#93B4FF' FontSize='14' Margin='0,0,0,10'/>
                         <CheckBox x:Name='ChkQaCopyPath' Style='{StaticResource PlainCheck}' Content='复制完整文件路径'/>
                         <CheckBox x:Name='ChkQaCopyName' Style='{StaticResource PlainCheck}' Content='仅复制文件名'/>
                         <CheckBox x:Name='ChkQaSha256' Style='{StaticResource PlainCheck}' Content='计算文件 SHA256 哈希值'/>
@@ -1581,9 +1756,9 @@ namespace RightClickStudio
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Row='2' Grid.Column='0' Background='#25252E' CornerRadius='8' Padding='16' BorderBrush='#353542' BorderThickness='1'>
+                <Border Grid.Row='2' Grid.Column='0' Background='#1C1E26' CornerRadius='10' Padding='18' BorderBrush='#2B2F3D' BorderThickness='1'>
                     <StackPanel>
-                        <TextBlock x:Name='TxtTbSysTitle' Text='系统一键操作 (仅桌面/任务栏右键出现)' FontWeight='SemiBold' Foreground='#8CB4FF' FontSize='14' Margin='0,0,0,10'/>
+                        <TextBlock x:Name='TxtTbSysTitle' Text='系统一键操作 (仅桌面/任务栏右键出现)' FontWeight='SemiBold' Foreground='#93B4FF' FontSize='14' Margin='0,0,0,10'/>
                         <CheckBox x:Name='ChkQaRestart' Style='{StaticResource PlainCheck}' Content='重启资源管理器 (修复桌面/任务栏卡顿)'/>
                         <CheckBox x:Name='ChkQaRefreshIcon' Style='{StaticResource PlainCheck}' Content='刷新桌面与图标缓存'/>
                         <CheckBox x:Name='ChkQaSleepMonitor' Style='{StaticResource PlainCheck}' Content='立即关闭显示器 (一键熄屏)'/>
@@ -1591,12 +1766,12 @@ namespace RightClickStudio
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Row='2' Grid.Column='2' Background='#25252E' CornerRadius='8' Padding='16' BorderBrush='#353542' BorderThickness='1'>
+                <Border Grid.Row='2' Grid.Column='2' Background='#1C1E26' CornerRadius='10' Padding='18' BorderBrush='#2B2F3D' BorderThickness='1'>
                     <StackPanel>
                         <Grid Margin='0,0,0,8'>
                             <Grid.ColumnDefinitions><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtTbGotoTitle' Text='常用目录「前往」子菜单' FontWeight='SemiBold' Foreground='#8CB4FF' FontSize='14'/>
-                            <Button x:Name='BtnAddGoto' Grid.Column='1' Content='+ 添加自定义目录' Background='#2F6B4E' BorderBrush='#3D8A65' Padding='10,4'/>
+                            <TextBlock x:Name='TxtTbGotoTitle' Text='常用目录「前往」子菜单' FontWeight='SemiBold' Foreground='#93B4FF' FontSize='14'/>
+                            <Button x:Name='BtnAddGoto' Grid.Column='1' Content='+ 添加自定义目录' Background='#225A43' BorderBrush='#2F7A5B' Padding='10,5'/>
                         </Grid>
                         <WrapPanel Margin='0,0,0,8'>
                             <CheckBox x:Name='ChkGotoAppData' Style='{StaticResource PlainCheck}' Content='AppData' Margin='0,2,14,2'/>
@@ -1616,215 +1791,294 @@ namespace RightClickStudio
                 <RowDefinition Height='Auto'/>
                 <RowDefinition Height='*'/>
             </Grid.RowDefinitions>
-            <Grid Grid.Row='0' Margin='0,0,0,10'>
+            <Grid Grid.Row='0' Margin='0,0,0,12'>
                 <Grid.ColumnDefinitions><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                <TextBlock x:Name='TxtDynDesc' Text='条件动态菜单（按位置、文件后缀名、Shift/Ctrl/Alt 按键、管理员身份触发）：' Foreground='#B5B5C3'/>
-                <Button x:Name='BtnAddDyn' Grid.Column='1' Content='+ 向导新增规则' Background='#2F6B4E' BorderBrush='#3D8A65'/>
+                <TextBlock x:Name='TxtDynDesc' Text='条件动态菜单（按位置、文件后缀名、Shift/Ctrl/Alt 按键、管理员身份触发）：' Foreground='#A5ACC0'/>
+                <Button x:Name='BtnAddDyn' Grid.Column='1' Content='+ 向导新增规则' Background='#225A43' BorderBrush='#2F7A5B'/>
             </Grid>
-            <ScrollViewer Grid.Row='1' VerticalScrollBarVisibility='Auto' Background='#24242C' Padding='10'>
-                <StackPanel x:Name='PanelDynItems'/>
-            </ScrollViewer>
+            <Border Grid.Row='1' Background='#181A22' BorderBrush='#272B38' BorderThickness='1' CornerRadius='10' Padding='10'>
+                <ScrollViewer VerticalScrollBarVisibility='Auto'>
+                    <StackPanel x:Name='PanelDynItems'/>
+                </ScrollViewer>
+            </Border>
         </Grid>
 
-        <Grid x:Name='ViewTheme' Grid.Row='1' Visibility='Collapsed' Margin='14'>
-            <Grid.RowDefinitions>
-                <RowDefinition Height='Auto'/>
-                <RowDefinition Height='*'/>
-            </Grid.RowDefinitions>
+        <Grid x:Name='ViewTheme' Grid.Row='1' Visibility='Collapsed' Margin='16'>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width='*'/>
+                <ColumnDefinition Width='16'/>
+                <ColumnDefinition Width='420'/>
+            </Grid.ColumnDefinitions>
 
-            <Border Grid.Row='0' Background='#25252E' CornerRadius='6' Padding='10,8' Margin='0,0,0,10' BorderBrush='#353542' BorderThickness='1'>
-                <StackPanel Orientation='Horizontal'>
-                    <TextBlock x:Name='TxtPresetsLabel' Text='一键预设皮肤：' Foreground='#8CB4FF' FontWeight='SemiBold' Margin='0,0,10,0'/>
-                    <Button x:Name='BtnPresetWin11' Content='Win11 原生毛玻璃' Padding='10,4' Margin='0,0,8,0'/>
-                    <Button x:Name='BtnPresetDarkRound' Content='极简暗黑圆角' Padding='10,4' Margin='0,0,8,0'/>
-                    <Button x:Name='BtnPresetAcrylic' Content='高透亚克力' Padding='10,4' Margin='0,0,8,0'/>
-                    <Button x:Name='BtnPresetLightMica' Content='柔和浅色云母' Padding='10,4'/>
+            <ScrollViewer Grid.Column='0' VerticalScrollBarVisibility='Auto' Padding='0,0,6,0'>
+                <StackPanel>
+                    <Border Background='#1C1E26' CornerRadius='10' Padding='16' Margin='0,0,0,12' BorderBrush='#2B2F3D' BorderThickness='1'>
+                        <StackPanel>
+                            <TextBlock x:Name='TxtPresetsLabel' Text='社区与系统主题预设' Foreground='#93B4FF' FontWeight='SemiBold' FontSize='14' Margin='0,0,0,10'/>
+                            <WrapPanel x:Name='PanelThemePresets'/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background='#1C1E26' CornerRadius='10' Padding='16' Margin='0,0,0,12' BorderBrush='#2B2F3D' BorderThickness='1'>
+                        <StackPanel>
+                            <TextBlock x:Name='TxtThemeMatTitle' Text='材质、圆角与间距' FontWeight='SemiBold' Foreground='#93B4FF' FontSize='14' Margin='0,0,0,10'/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width='*'/>
+                                    <ColumnDefinition Width='18'/>
+                                    <ColumnDefinition Width='*'/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column='0'>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtDarkModeLabel' Text='深浅色模式'/>
+                                        <ComboBox x:Name='CmbDark' Grid.Column='1'>
+                                            <ComboBoxItem Tag='auto' Content='自动跟随系统 (auto)'/>
+                                            <ComboBoxItem Tag='true' Content='强制深色 (true)'/>
+                                            <ComboBoxItem Tag='false' Content='强制浅色 (false)'/>
+                                        </ComboBox>
+                                    </Grid>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtEffectLabel' Text='背景材质效果'/>
+                                        <ComboBox x:Name='CmbEffect' Grid.Column='1'>
+                                            <ComboBoxItem Tag='2' Content='2 - 亚克力毛玻璃'/>
+                                            <ComboBoxItem Tag='3' Content='3 - 云母效果 (Mica)'/>
+                                            <ComboBoxItem Tag='1' Content='1 - 纯半透明'/>
+                                            <ComboBoxItem Tag='0' Content='0 - 纯色无特效'/>
+                                        </ComboBox>
+                                    </Grid>
+                                    <Grid Margin='0,6'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='*'/><ColumnDefinition Width='32'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtOpacityLabel' Text='背景不透明度'/>
+                                        <Slider x:Name='SldOpacity' Grid.Column='1' Minimum='20' Maximum='100' TickFrequency='1' IsSnapToTickEnabled='True' VerticalAlignment='Center'/>
+                                        <TextBlock x:Name='TxtOpacity' Grid.Column='2' HorizontalAlignment='Right'/>
+                                    </Grid>
+                                    <Grid Margin='0,6'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='*'/><ColumnDefinition Width='32'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtBorderRadiusLabel' Text='外框圆角 (0-3)'/>
+                                        <Slider x:Name='SldBorderRadius' Grid.Column='1' Minimum='0' Maximum='3' TickFrequency='1' IsSnapToTickEnabled='True' VerticalAlignment='Center'/>
+                                        <TextBlock x:Name='TxtBorderRadius' Grid.Column='2' HorizontalAlignment='Right'/>
+                                    </Grid>
+                                    <Grid Margin='0,6'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='*'/><ColumnDefinition Width='32'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtItemRadiusLabel' Text='悬停条圆角 (0-3)'/>
+                                        <Slider x:Name='SldItemRadius' Grid.Column='1' Minimum='0' Maximum='3' TickFrequency='1' IsSnapToTickEnabled='True' VerticalAlignment='Center'/>
+                                        <TextBlock x:Name='TxtItemRadius' Grid.Column='2' HorizontalAlignment='Right'/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column='2'>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='58'/><ColumnDefinition Width='14'/><ColumnDefinition Width='58'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtBorderPadLabel' Text='外框边距 [左,上]'/>
+                                        <TextBox x:Name='TxtBorderPadX' Grid.Column='1'/>
+                                        <TextBlock Grid.Column='2' Text=',' HorizontalAlignment='Center'/>
+                                        <TextBox x:Name='TxtBorderPadY' Grid.Column='3'/>
+                                    </Grid>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='58'/><ColumnDefinition Width='14'/><ColumnDefinition Width='58'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtItemPadLabel' Text='条目行距 [左,上]'/>
+                                        <TextBox x:Name='TxtItemPadX' Grid.Column='1'/>
+                                        <TextBlock Grid.Column='2' Text=',' HorizontalAlignment='Center'/>
+                                        <TextBox x:Name='TxtItemPadY' Grid.Column='3'/>
+                                    </Grid>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='125'/><ColumnDefinition Width='68'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtShowDelayLabel' Text='弹出延迟 (ms)'/>
+                                        <TextBox x:Name='TxtShowDelay' Grid.Column='1'/>
+                                        <TextBlock x:Name='TxtShowDelayHint' Grid.Column='2' Text=' (0=秒开)' Foreground='#8B91A6'/>
+                                    </Grid>
+                                    <CheckBox x:Name='ChkShadow' Style='{StaticResource PlainCheck}' Content='启用外框阴影 (shadow)' Margin='0,10,0,0'/>
+                                    <CheckBox x:Name='ChkImageEnabled' Style='{StaticResource PlainCheck}' Content='显示菜单图标 (image.enabled)'/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background='#1C1E26' CornerRadius='10' Padding='16' BorderBrush='#2B2F3D' BorderThickness='1'>
+                        <StackPanel>
+                            <TextBlock x:Name='TxtThemeColorTitle' Text='字体与配色（点色块取色 / 默认=auto）' FontWeight='SemiBold' Foreground='#93B4FF' FontSize='14' Margin='0,0,0,10'/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width='*'/>
+                                    <ColumnDefinition Width='18'/>
+                                    <ColumnDefinition Width='*'/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column='0'>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtFontNameLabel' Text='字体名称'/>
+                                        <TextBox x:Name='TxtFontName' Grid.Column='1'/>
+                                    </Grid>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtBgColorLabel' Text='背景颜色'/>
+                                        <Button x:Name='BtnPickBgColor' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
+                                        <TextBox x:Name='TxtBgColor' Grid.Column='2'/>
+                                        <Button x:Name='BtnResetBgColor' Grid.Column='3' Content='默认' Padding='7,4' Margin='4,0,0,0' FontSize='11'/>
+                                    </Grid>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtTextNormalLabel' Text='文字默认色'/>
+                                        <Button x:Name='BtnPickTextNormal' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
+                                        <TextBox x:Name='TxtTextNormal' Grid.Column='2'/>
+                                        <Button x:Name='BtnResetTextNormal' Grid.Column='3' Content='默认' Padding='7,4' Margin='4,0,0,0' FontSize='11'/>
+                                    </Grid>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtBackSelectLabel' Text='悬停背景色'/>
+                                        <Button x:Name='BtnPickBackSelect' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
+                                        <TextBox x:Name='TxtBackSelect' Grid.Column='2'/>
+                                        <Button x:Name='BtnResetBackSelect' Grid.Column='3' Content='默认' Padding='7,4' Margin='4,0,0,0' FontSize='11'/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column='2'>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtFontSizeLabel' Text='字体大小'/>
+                                        <TextBox x:Name='TxtFontSize' Grid.Column='1'/>
+                                    </Grid>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtBorderColorLabel' Text='边框颜色'/>
+                                        <Button x:Name='BtnPickBorderColor' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
+                                        <TextBox x:Name='TxtBorderColor' Grid.Column='2'/>
+                                        <Button x:Name='BtnResetBorderColor' Grid.Column='3' Content='默认' Padding='7,4' Margin='4,0,0,0' FontSize='11'/>
+                                    </Grid>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtTextSelectLabel' Text='文字悬停色'/>
+                                        <Button x:Name='BtnPickTextSelect' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
+                                        <TextBox x:Name='TxtTextSelect' Grid.Column='2'/>
+                                        <Button x:Name='BtnResetTextSelect' Grid.Column='3' Content='默认' Padding='7,4' Margin='4,0,0,0' FontSize='11'/>
+                                    </Grid>
+                                    <Grid Margin='0,5'>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width='105'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name='TxtSepColorLabel' Text='分割线颜色'/>
+                                        <Button x:Name='BtnPickSepColor' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
+                                        <TextBox x:Name='TxtSepColor' Grid.Column='2'/>
+                                        <Button x:Name='BtnResetSepColor' Grid.Column='3' Content='默认' Padding='7,4' Margin='4,0,0,0' FontSize='11'/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-            </Border>
+            </ScrollViewer>
 
-            <ScrollViewer Grid.Row='1' VerticalScrollBarVisibility='Auto' Background='#24242C' Padding='14'>
+            <Border Grid.Column='2' Background='#1C1E26' CornerRadius='10' Padding='16' BorderBrush='#2B2F3D' BorderThickness='1' VerticalAlignment='Stretch'>
                 <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width='*'/>
-                        <ColumnDefinition Width='16'/>
-                        <ColumnDefinition Width='*'/>
-                        <ColumnDefinition Width='16'/>
-                        <ColumnDefinition Width='270'/>
-                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height='Auto'/>
+                        <RowDefinition Height='*'/>
+                        <RowDefinition Height='Auto'/>
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name='TxtPreviewTitle' Grid.Row='0' Text='实时右键菜单效果预览' FontWeight='SemiBold' Foreground='#93B4FF' FontSize='14' Margin='0,0,0,12'/>
+                    <Border Grid.Row='1' CornerRadius='10' Padding='14' BorderBrush='#32374A' BorderThickness='1'>
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint='0,0' EndPoint='1,1'>
+                                <GradientStop Color='#1D2B64' Offset='0.0'/>
+                                <GradientStop Color='#3A2B6B' Offset='0.45'/>
+                                <GradientStop Color='#7A3E65' Offset='0.78'/>
+                                <GradientStop Color='#1E4D5C' Offset='1.0'/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Grid VerticalAlignment='Center'>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width='1.12*'/>
+                                <ColumnDefinition Width='8'/>
+                                <ColumnDefinition Width='0.88*'/>
+                            </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column='0'>
-                        <TextBlock x:Name='TxtThemeMatTitle' Text='材质、圆角与间距' FontWeight='SemiBold' Foreground='#8CB4FF' Margin='0,0,0,8'/>
-                        <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtDarkModeLabel' Text='深浅色模式'/>
-                            <ComboBox x:Name='CmbDark' Grid.Column='1'>
-                                <ComboBoxItem Tag='auto' Content='自动跟随系统 (auto)'/>
-                                <ComboBoxItem Tag='true' Content='强制深色 (true)'/>
-                                <ComboBoxItem Tag='false' Content='强制浅色 (false)'/>
-                            </ComboBox>
-                        </Grid>
-                        <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtEffectLabel' Text='背景材质效果'/>
-                            <ComboBox x:Name='CmbEffect' Grid.Column='1'>
-                                <ComboBoxItem Tag='2' Content='2 - 亚克力毛玻璃'/>
-                                <ComboBoxItem Tag='3' Content='3 - 云母效果 (Mica)'/>
-                                <ComboBoxItem Tag='1' Content='1 - 纯半透明'/>
-                                <ComboBoxItem Tag='0' Content='0 - 纯色无特效'/>
-                            </ComboBox>
-                        </Grid>
-                        <Grid Margin='0,6'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='*'/><ColumnDefinition Width='36'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtOpacityLabel' Text='背景不透明度'/>
-                            <Slider x:Name='SldOpacity' Grid.Column='1' Minimum='20' Maximum='100' TickFrequency='1' IsSnapToTickEnabled='True' VerticalAlignment='Center'/>
-                            <TextBlock x:Name='TxtOpacity' Grid.Column='2' HorizontalAlignment='Right'/>
-                        </Grid>
-                        <Grid Margin='0,6'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='*'/><ColumnDefinition Width='36'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtBorderRadiusLabel' Text='外框圆角 (0-3)'/>
-                            <Slider x:Name='SldBorderRadius' Grid.Column='1' Minimum='0' Maximum='3' TickFrequency='1' IsSnapToTickEnabled='True' VerticalAlignment='Center'/>
-                            <TextBlock x:Name='TxtBorderRadius' Grid.Column='2' HorizontalAlignment='Right'/>
-                        </Grid>
-                        <Grid Margin='0,6'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='*'/><ColumnDefinition Width='36'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtItemRadiusLabel' Text='悬停条圆角 (0-3)'/>
-                            <Slider x:Name='SldItemRadius' Grid.Column='1' Minimum='0' Maximum='3' TickFrequency='1' IsSnapToTickEnabled='True' VerticalAlignment='Center'/>
-                            <TextBlock x:Name='TxtItemRadius' Grid.Column='2' HorizontalAlignment='Right'/>
-                        </Grid>
-                        <Grid Margin='0,6'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='65'/><ColumnDefinition Width='16'/><ColumnDefinition Width='65'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtBorderPadLabel' Text='外框边距 [左,上]'/>
-                            <TextBox x:Name='TxtBorderPadX' Grid.Column='1'/>
-                            <TextBlock Grid.Column='2' Text=',' HorizontalAlignment='Center'/>
-                            <TextBox x:Name='TxtBorderPadY' Grid.Column='3'/>
-                        </Grid>
-                        <Grid Margin='0,6'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='65'/><ColumnDefinition Width='16'/><ColumnDefinition Width='65'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtItemPadLabel' Text='条目行距 [左,上]'/>
-                            <TextBox x:Name='TxtItemPadX' Grid.Column='1'/>
-                            <TextBlock Grid.Column='2' Text=',' HorizontalAlignment='Center'/>
-                            <TextBox x:Name='TxtItemPadY' Grid.Column='3'/>
-                        </Grid>
-                        <Grid Margin='0,6'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='140'/><ColumnDefinition Width='75'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtShowDelayLabel' Text='弹出延迟 (ms)'/>
-                            <TextBox x:Name='TxtShowDelay' Grid.Column='1'/>
-                            <TextBlock x:Name='TxtShowDelayHint' Grid.Column='2' Text=' (0=秒开)' Foreground='#9A9AA8'/>
-                        </Grid>
-                        <CheckBox x:Name='ChkShadow' Style='{StaticResource PlainCheck}' Content='启用外框阴影 (shadow)' Margin='0,10,0,0'/>
-                        <CheckBox x:Name='ChkImageEnabled' Style='{StaticResource PlainCheck}' Content='显示菜单图标 (image.enabled)'/>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column='2'>
-                        <TextBlock x:Name='TxtThemeColorTitle' Text='字体与配色（点色块取色 / 默认=auto）' FontWeight='SemiBold' Foreground='#8CB4FF' Margin='0,0,0,8'/>
-                        <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtFontNameLabel' Text='字体名称'/>
-                            <TextBox x:Name='TxtFontName' Grid.Column='1'/>
-                        </Grid>
-                        <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtFontSizeLabel' Text='字体大小'/>
-                            <TextBox x:Name='TxtFontSize' Grid.Column='1'/>
-                        </Grid>
-                        <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtBgColorLabel' Text='背景颜色'/>
-                            <Button x:Name='BtnPickBgColor' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
-                            <TextBox x:Name='TxtBgColor' Grid.Column='2'/>
-                            <Button x:Name='BtnResetBgColor' Grid.Column='3' Content='默认' Padding='6,4' Margin='4,0,0,0' FontSize='11'/>
-                        </Grid>
-                        <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtBorderColorLabel' Text='边框颜色'/>
-                            <Button x:Name='BtnPickBorderColor' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
-                            <TextBox x:Name='TxtBorderColor' Grid.Column='2'/>
-                            <Button x:Name='BtnResetBorderColor' Grid.Column='3' Content='默认' Padding='6,4' Margin='4,0,0,0' FontSize='11'/>
-                        </Grid>
-                        <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtTextNormalLabel' Text='文字默认色'/>
-                            <Button x:Name='BtnPickTextNormal' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
-                            <TextBox x:Name='TxtTextNormal' Grid.Column='2'/>
-                            <Button x:Name='BtnResetTextNormal' Grid.Column='3' Content='默认' Padding='6,4' Margin='4,0,0,0' FontSize='11'/>
-                        </Grid>
-                        <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtTextSelectLabel' Text='文字悬停色'/>
-                            <Button x:Name='BtnPickTextSelect' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
-                            <TextBox x:Name='TxtTextSelect' Grid.Column='2'/>
-                            <Button x:Name='BtnResetTextSelect' Grid.Column='3' Content='默认' Padding='6,4' Margin='4,0,0,0' FontSize='11'/>
-                        </Grid>
-                        <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtBackSelectLabel' Text='悬停背景色'/>
-                            <Button x:Name='BtnPickBackSelect' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
-                            <TextBox x:Name='TxtBackSelect' Grid.Column='2'/>
-                            <Button x:Name='BtnResetBackSelect' Grid.Column='3' Content='默认' Padding='6,4' Margin='4,0,0,0' FontSize='11'/>
-                        </Grid>
-                        <Grid Margin='0,5'>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width='120'/><ColumnDefinition Width='32'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name='TxtSepColorLabel' Text='分割线颜色'/>
-                            <Button x:Name='BtnPickSepColor' Grid.Column='1' Width='26' Height='26' Padding='0' Margin='0,0,6,0'/>
-                            <TextBox x:Name='TxtSepColor' Grid.Column='2'/>
-                            <Button x:Name='BtnResetSepColor' Grid.Column='3' Content='默认' Padding='6,4' Margin='4,0,0,0' FontSize='11'/>
-                        </Grid>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column='4'>
-                        <TextBlock x:Name='TxtPreviewTitle' Text='实时右键菜单效果预览' FontWeight='SemiBold' Foreground='#8CB4FF' Margin='0,0,0,8'/>
-                        <Border CornerRadius='8' Padding='18' BorderBrush='#353545' BorderThickness='1'>
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint='0,0' EndPoint='1,1'>
-                                    <GradientStop Color='#1F4E78' Offset='0.0'/>
-                                    <GradientStop Color='#2B2D5C' Offset='0.5'/>
-                                    <GradientStop Color='#1B5E63' Offset='1.0'/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Border x:Name='PreviewMenuBorder' Background='#C425252B' BorderBrush='#44FFFFFF' BorderThickness='1' CornerRadius='8' Padding='10,6'>
+                            <Border x:Name='PreviewMenuBorder' Grid.Column='0' Background='#C425252B' BorderBrush='#44FFFFFF' BorderThickness='1' CornerRadius='8' Padding='10,6' VerticalAlignment='Top'>
                                 <Border.Effect>
-                                    <DropShadowEffect x:Name='PreviewShadow' Color='#000000' BlurRadius='16' ShadowDepth='4' Opacity='0.55'/>
+                                    <DropShadowEffect x:Name='PreviewShadow' Color='#000000' BlurRadius='18' ShadowDepth='4' Opacity='0.55'/>
                                 </Border.Effect>
                                 <StackPanel>
                                     <Border x:Name='PreviewRow1' Padding='8,5' Margin='0,1'>
                                         <StackPanel Orientation='Horizontal'>
-                                            <TextBlock x:Name='PreviewIcon1' Text='📂' Margin='0,0,8,0' FontSize='12'/>
-                                            <TextBlock x:Name='PreviewTxt1' Text='打开 (O)' FontSize='13'/>
+                                            <TextBlock x:Name='PreviewIcon1' Text='📂' Margin='0,0,7,0' FontSize='11'/>
+                                            <TextBlock x:Name='PreviewTxt1' Text='打开 (O)' FontSize='12' TextTrimming='CharacterEllipsis'/>
                                         </StackPanel>
                                     </Border>
                                     <Border x:Name='PreviewHoverRow' Background='#2D6CDF' CornerRadius='6' Padding='8,5' Margin='0,1'>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/></Grid.ColumnDefinitions>
+                                            <StackPanel Orientation='Horizontal'>
+                                                <TextBlock x:Name='PreviewIcon2' Text='👁' Margin='0,0,7,0' FontSize='11'/>
+                                                <TextBlock x:Name='PreviewTxt2' Text='查看 (V)' FontSize='12' Foreground='#FFFFFF' TextTrimming='CharacterEllipsis'/>
+                                            </StackPanel>
+                                            <TextBlock x:Name='PreviewArrow2' Grid.Column='1' Text='▸' FontSize='11' Foreground='#FFFFFF' Margin='6,0,0,0'/>
+                                        </Grid>
+                                    </Border>
+                                    <Border x:Name='PreviewRow3' Padding='8,5' Margin='0,1'>
                                         <StackPanel Orientation='Horizontal'>
-                                            <TextBlock x:Name='PreviewIcon2' Text='📋' Margin='0,0,8,0' FontSize='12'/>
-                                            <TextBlock x:Name='PreviewTxt2' Text='复制完整路径' FontSize='13' Foreground='#FFFFFF'/>
+                                            <TextBlock x:Name='PreviewIcon3' Text='📋' Margin='0,0,7,0' FontSize='11'/>
+                                            <TextBlock x:Name='PreviewTxt3' Text='复制完整路径' FontSize='12' TextTrimming='CharacterEllipsis'/>
                                         </StackPanel>
                                     </Border>
                                     <Border x:Name='PreviewSep' Height='1' Background='#33FFFFFF' Margin='4,5'/>
-                                    <Border x:Name='PreviewRow3' Padding='8,5' Margin='0,1'>
-                                        <StackPanel Orientation='Horizontal'>
-                                            <TextBlock x:Name='PreviewIcon3' Text='⚡' Margin='0,0,8,0' FontSize='12'/>
-                                            <TextBlock x:Name='PreviewTxt3' Text='在 PowerShell 中打开' FontSize='13'/>
-                                        </StackPanel>
-                                    </Border>
                                     <Border x:Name='PreviewRow4' Padding='8,5' Margin='0,1'>
                                         <StackPanel Orientation='Horizontal'>
-                                            <TextBlock x:Name='PreviewIcon4' Text='⚙' Margin='0,0,8,0' FontSize='12'/>
-                                            <TextBlock x:Name='PreviewTxt4' Text='属性 (R)' FontSize='13'/>
+                                            <TextBlock x:Name='PreviewIcon4' Text='⚡' Margin='0,0,7,0' FontSize='11'/>
+                                            <TextBlock x:Name='PreviewTxt4' Text='在 PowerShell 中打开' FontSize='12' TextTrimming='CharacterEllipsis'/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border x:Name='PreviewRow5' Padding='8,5' Margin='0,1'>
+                                        <StackPanel Orientation='Horizontal'>
+                                            <TextBlock x:Name='PreviewIcon5' Text='⚙' Margin='0,0,7,0' FontSize='11'/>
+                                            <TextBlock x:Name='PreviewTxt5' Text='属性 (R)' FontSize='12' TextTrimming='CharacterEllipsis'/>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
                             </Border>
-                        </Border>
-                        <TextBlock x:Name='TxtPreviewNote' Text='注：实时模拟圆角/透明度/配色/边距/阴影效果' Foreground='#8E8E9E' FontSize='11.5' Margin='0,8,0,0' TextWrapping='Wrap'/>
-                    </StackPanel>
+
+                            <Border x:Name='PreviewSubMenuBorder' Grid.Column='2' Background='#C425252B' BorderBrush='#44FFFFFF' BorderThickness='1' CornerRadius='8' Padding='10,6' VerticalAlignment='Top' Margin='0,28,0,0'>
+                                <Border.Effect>
+                                    <DropShadowEffect x:Name='PreviewSubShadow' Color='#000000' BlurRadius='18' ShadowDepth='4' Opacity='0.55'/>
+                                </Border.Effect>
+                                <StackPanel>
+                                    <Border x:Name='PreviewSubRow1' Padding='8,5' Margin='0,1'>
+                                        <StackPanel Orientation='Horizontal'>
+                                            <TextBlock x:Name='PreviewSubIcon1' Text='⬜' Margin='0,0,7,0' FontSize='11'/>
+                                            <TextBlock x:Name='PreviewSubTxt1' Text='大图标' FontSize='12' TextTrimming='CharacterEllipsis'/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border x:Name='PreviewSubHoverRow' Background='#2D6CDF' CornerRadius='6' Padding='8,5' Margin='0,1'>
+                                        <StackPanel Orientation='Horizontal'>
+                                            <TextBlock x:Name='PreviewSubIcon2' Text='•' Margin='0,0,7,0' FontSize='11'/>
+                                            <TextBlock x:Name='PreviewSubTxt2' Text='中等图标' FontSize='12' Foreground='#FFFFFF' TextTrimming='CharacterEllipsis'/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border x:Name='PreviewSubRow3' Padding='8,5' Margin='0,1'>
+                                        <StackPanel Orientation='Horizontal'>
+                                            <TextBlock x:Name='PreviewSubIcon3' Text='▫' Margin='0,0,7,0' FontSize='11'/>
+                                            <TextBlock x:Name='PreviewSubTxt3' Text='小图标' FontSize='12' TextTrimming='CharacterEllipsis'/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border x:Name='PreviewSubSep' Height='1' Background='#33FFFFFF' Margin='4,5'/>
+                                    <Border x:Name='PreviewSubRow4' Padding='8,5' Margin='0,1'>
+                                        <StackPanel Orientation='Horizontal'>
+                                            <TextBlock x:Name='PreviewSubIcon4' Text='⇅' Margin='0,0,7,0' FontSize='11'/>
+                                            <TextBlock x:Name='PreviewSubTxt4' Text='自动排列图标' FontSize='12' TextTrimming='CharacterEllipsis'/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <TextBlock x:Name='TxtPreviewNote' Grid.Row='2' Text='注：实时模拟圆角/透明度/配色/边距/阴影效果' Foreground='#8B91A6' FontSize='11.5' Margin='0,10,0,0' TextWrapping='Wrap'/>
                 </Grid>
-            </ScrollViewer>
+            </Border>
         </Grid>
 
-        <Border Grid.Row='2' Background='#1A1A20' BorderBrush='#30303B' BorderThickness='0,1,0,0' Padding='14,0'>
-            <TextBlock x:Name='TxtStatusPath' Text='悬停或点击某一项可查看其对应的程序/注册表路径' Foreground='#9A9AA8' FontSize='12' TextTrimming='CharacterEllipsis'/>
+        <Border Grid.Row='2' Background='#111218' BorderBrush='#272B38' BorderThickness='0,1,0,0' Padding='16,0'>
+            <TextBlock x:Name='TxtStatusPath' Text='悬停或点击某一项可查看其对应的程序/注册表路径' Foreground='#8B91A6' FontSize='12' TextTrimming='CharacterEllipsis'/>
         </Border>
 
-        <Border Grid.Row='3' Background='#25252E' BorderBrush='#353542' BorderThickness='0,1,0,0' Padding='14,0'>
+        <Border Grid.Row='3' Background='#1B1D26' BorderBrush='#2A2E3D' BorderThickness='0,1,0,0' Padding='16,0'>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width='Auto'/>
@@ -1836,7 +2090,7 @@ namespace RightClickStudio
                 <Button x:Name='BtnOpenDir' Grid.Column='0' Content='打开配置目录' VerticalAlignment='Center' Margin='0,0,8,0'/>
                 <Button x:Name='BtnRestoreBackup' Grid.Column='1' Content='恢复上次备份' VerticalAlignment='Center'/>
                 <CheckBox x:Name='ChkRestartExplorer' Style='{StaticResource PlainCheck}' Grid.Column='2' Content='保存后刷新资源管理器' IsChecked='True' Margin='14,0,0,0' VerticalAlignment='Center'/>
-                <Button x:Name='BtnSave' Grid.Column='3' Content='保存并应用' Background='#2D6CDF' BorderBrush='#3B7DF2' FontWeight='SemiBold' Margin='0,0,8,0' VerticalAlignment='Center'/>
+                <Button x:Name='BtnSave' Grid.Column='3' Content='保存并应用' Background='#4F7DF3' BorderBrush='#628DF6' FontWeight='SemiBold' Margin='0,0,8,0' VerticalAlignment='Center'/>
                 <Button x:Name='BtnClose' Grid.Column='4' Content='关闭' VerticalAlignment='Center'/>
             </Grid>
         </Border>
